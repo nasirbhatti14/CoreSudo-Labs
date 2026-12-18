@@ -3,17 +3,54 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Projects } from './components/Projects';
+import { Internships } from './components/Internships';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { AdminPanel } from './components/AdminPanel';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { MessageSquare } from 'lucide-react';
+
+const isAdminLocation = () =>
+  typeof window !== 'undefined' &&
+  (window.location.pathname === '/admin' || window.location.hash === '#admin');
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
+  const [showAdmin, setShowAdmin] = useState(isAdminLocation);
 
   useEffect(() => {
+    const syncRoute = () => {
+      setShowAdmin(isAdminLocation());
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const openAdmin = () => {
+    if (window.location.hash !== '#admin' && window.location.pathname !== '/admin') {
+      window.history.pushState(null, '', '#admin');
+    }
+    setShowAdmin(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const closeAdmin = () => {
+    if (window.location.pathname === '/admin' || window.location.hash === '#admin') {
+      window.history.pushState(null, '', '/');
+    }
+    setShowAdmin(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  useEffect(() => {
+    if (showAdmin) return;
     const handleScroll = () => {
-      const sections = ['home', 'services', 'projects', 'about', 'contact'];
+      const sections = ['home', 'services', 'projects', 'internships', 'about', 'contact'];
       const scrollPosition = window.scrollY + 200;
 
       for (const sectionId of sections) {
@@ -32,15 +69,24 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [showAdmin]);
 
   const phoneRaw = '923059555630';
   const whatsappUrl = `https://wa.me/${phoneRaw}?text=${encodeURIComponent(
     'Hello CoreSudo Labs! I would like to inquire about software development services.'
   )}`;
 
+  if (showAdmin) {
+    return (
+      <ErrorBoundary>
+        <AdminPanel onBackToSite={closeAdmin} />
+      </ErrorBoundary>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#F7F5F0] text-[#4A4A4A] flex flex-col font-sans selection:bg-[#0F4C4C] selection:text-[#F7F5F0]">
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#F7F5F0] text-[#4A4A4A] flex flex-col font-sans selection:bg-[#0F4C4C] selection:text-[#F7F5F0]">
       {/* 1. Navbar */}
       <Navbar activeSection={activeSection} />
 
@@ -55,15 +101,18 @@ export default function App() {
         {/* 4. Projects Section */}
         <Projects />
 
-        {/* 5. About Section (Company Bio & Founder Nasir Iqbal) */}
+        {/* 5. Internships Section */}
+        <Internships />
+
+        {/* 6. About Section (Company Bio & Founder Nasir Iqbal) */}
         <About />
 
-        {/* 5. Contact Section */}
+        {/* 7. Contact Section */}
         <Contact />
       </main>
 
       {/* 6. Footer */}
-      <Footer />
+      <Footer onOpenAdmin={openAdmin} />
 
       {/* Persistent Floating WhatsApp Speed Dial */}
       <aside aria-label="Direct WhatsApp Contact">
@@ -80,6 +129,7 @@ export default function App() {
           </span>
         </a>
       </aside>
-    </div>
+      </div>
+    </ErrorBoundary>
   );
 }

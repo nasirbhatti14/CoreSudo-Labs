@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all unmatched reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Primitive Helpers
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 128 &&
+             id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 160 &&
+             email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidCvMimeType(mimeType) {
+      return mimeType in [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      ];
+    }
+
+    // Verified Admin check: bootstrapped email MUST have email_verified == true
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email == 'coresudolabs@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (Called on BOTH create and update)
+    // ------------------------------------------------------------------
+    function isValidInternshipTrack(track) {
+      return track in [
+        'Python Development',
+        'AI / Machine Learning',
+        'Web Development',
+        'Data Analysis',
+        'UI/UX Design',
+        'Cybersecurity Basics'
+      ];
+    }
+
+    function isValidInternshipStatus(status) {
+      return status in ['new', 'reviewing', 'shortlisted', 'accepted', 'rejected'];
+    }
+
+    function isValidInternshipApplication(data) {
+      return data.keys().hasAll([
+        'fullName',
+        'email',
+        'phone',
+        'university',
+        'track',
+        'message',
+        'cvFileName',
+        'cvFileSize',
+        'cvMimeType',
+        'hasCvFile',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fullName',
+        'email',
+        'phone',
+        'university',
+        'track',
+        'message',
+        'cvFileName',
+        'cvFileSize',
+        'cvMimeType',
+        'hasCvFile',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+      isValidEmail(data.email) &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 40 &&
+      data.university is string && data.university.size() >= 2 && data.university.size() <= 160 &&
+      isValidInternshipTrack(data.track) &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+      data.cvFileName is string && data.cvFileName.size() >= 1 && data.cvFileName.size() <= 255 &&
+      data.cvFileSize is int && data.cvFileSize >= 1 && data.cvFileSize <= 5242880 &&
+      isValidCvMimeType(data.cvMimeType) &&
+      data.hasCvFile is bool &&
+      isValidInternshipStatus(data.status) &&
+      data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInternshipCvFile(data) {
+      return data.keys().hasAll(['fileName', 'mimeType', 'size', 'dataUrl', 'createdAt']) &&
+             data.keys().hasOnly(['fileName', 'mimeType', 'size', 'dataUrl', 'createdAt']) &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255 &&
+             isValidCvMimeType(data.mimeType) &&
+             data.size is int && data.size >= 1 && data.size <= 665600 &&
+             data.dataUrl is string && data.dataUrl.size() >= 20 && data.dataUrl.size() <= 920000 &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidServiceStatus(status) {
+      return status in ['new', 'contacted', 'in_progress', 'closed'];
+    }
+
+    function isValidServiceInquiry(data) {
+      return data.keys().hasAll([
+        'name',
+        'email',
+        'message',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name',
+        'email',
+        'message',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      isValidEmail(data.email) &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 3000 &&
+      isValidServiceStatus(data.status) &&
+      data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Admin Roster (Read-only self check; client writes strictly forbidden)
+    // ------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Internship Applications (Public create, Admin-only read/update/delete)
+    // ------------------------------------------------------------------
+    match /internshipApplications/{applicationId} {
+      // PII Protection: strictly admin-only reads & list
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+
+      // Public create with strict schema, initial state, timestamp & atomic CV check
+      allow create: if isValidId(applicationId) &&
+                       isValidInternshipApplication(incoming()) &&
+                       incoming().status == 'new' &&
+                       incoming().adminNotes == '' &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time &&
+                       (incoming().hasCvFile == false ||
+                        existsAfter(/databases/$(database)/documents/internshipApplications/$(applicationId)/files/cv));
+
+      // Tier 1 Admin-only action-based update (immutable applicant fields & createdAt)
+      allow update: if isAdmin() &&
+                       isValidId(applicationId) &&
+                       isValidInternshipApplication(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(applicationId);
+
+      // Private CV subcollection (doc id 'cv')
+      match /files/{fileId} {
+        allow get: if isAdmin() && isValidId(applicationId) && isValidId(fileId);
+        allow list: if isAdmin() && isValidId(applicationId);
+
+        // Created atomically with the parent application doc only
+        allow create: if isValidId(applicationId) &&
+                         fileId == 'cv' &&
+                         isValidInternshipCvFile(incoming()) &&
+                         incoming().createdAt == request.time &&
+                         existsAfter(/databases/$(database)/documents/internshipApplications/$(applicationId));
+
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(applicationId) && isValidId(fileId);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Service Inquiries (Public create, Admin-only read/update/delete)
+    // ------------------------------------------------------------------
+    match /serviceInquiries/{inquiryId} {
+      // PII Protection: strictly admin-only reads & list
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+
+      // Public create with strict schema, initial state & server timestamps
+      allow create: if isValidId(inquiryId) &&
+                       isValidServiceInquiry(incoming()) &&
+                       incoming().status == 'new' &&
+                       incoming().adminNotes == '' &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      // Tier 1 Admin-only action-based update (immutable client fields & createdAt)
+      allow update: if isAdmin() &&
+                       isValidId(inquiryId) &&
+                       isValidServiceInquiry(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+  }
+}

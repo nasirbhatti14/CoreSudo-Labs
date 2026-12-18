@@ -1,8 +1,12 @@
 import React from 'react';
-import { Linkedin, MessageSquare, Mail, Phone, ArrowUp } from 'lucide-react';
+import { Linkedin, MessageSquare, Mail, Phone, ArrowUp, Lock } from 'lucide-react';
 import { Logo } from './Logo';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenAdmin?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
   const currentYear = new Date().getFullYear();
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -127,6 +131,15 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <a
+                  href="#internships"
+                  onClick={(e) => handleNavClick(e, '#internships')}
+                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
+                >
+                  Internships
+                </a>
+              </li>
+              <li>
+                <a
                   href="#about"
                   onClick={(e) => handleNavClick(e, '#about')}
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
@@ -210,6 +223,17 @@ export const Footer: React.FC = () => {
 
           <div className="flex items-center gap-6">
             <span className="hidden sm:inline">Built with precision for reliable production.</span>
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1.5 text-[#4A4A4A] hover:text-[#0F4C4C] font-medium transition-colors cursor-pointer"
+                aria-label="Open CoreSudo Labs Admin Panel"
+              >
+                <Lock className="w-3 h-3" aria-hidden="true" />
+                <span>Admin</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={scrollToTop}

@@ -22,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     { name: 'Home', href: '#home' },
     { name: 'Services', href: '#services' },
     { name: 'Projects', href: '#projects' },
+    { name: 'Internships', href: '#internships' },
     { name: 'About', href: '#about' },
     { name: 'Contact', href: '#contact' },
   ];
@@ -53,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           <a
             href="#home"
             onClick={(e) => handleNavClick(e, '#home')}
-            className="flex items-center gap-3 group text-left cursor-pointer"
+            className="flex items-center gap-3 group text-left cursor-pointer whitespace-nowrap shrink-0"
             aria-label="CoreSudo Labs Home"
           >
             <Logo size={38} />
@@ -67,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           {/* Zone 2: Desktop Navigation Links (Clean text with subtle underlines) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-8"
+            className="hidden md:flex items-center gap-5 lg:gap-7"
           >
             {navLinks.map((link) => {
               const isActive = activeSection === link.name.toLowerCase();
@@ -76,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`text-sm font-medium tracking-wide transition-colors relative py-1 ${
+                  className={`text-sm font-medium tracking-wide transition-colors relative py-1 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#0F4C4C] font-semibold'
                       : 'text-[#4A4A4A] hover:text-[#1C1C1C]'

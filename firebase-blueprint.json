@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "InternshipApplication": {
+      "title": "InternshipApplication",
+      "description": "Metadata record for a student internship application submitted on CoreSudo Labs.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Applicant full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Applicant email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40,
+          "description": "Applicant phone or WhatsApp number."
+        },
+        "university": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Applicant university or institute name."
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "Python Development",
+            "AI / Machine Learning",
+            "Web Development",
+            "Data Analysis",
+            "UI/UX Design",
+            "Cybersecurity Basics"
+          ],
+          "description": "Selected internship track."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Short message from the applicant."
+        },
+        "cvFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Original filename of the applicant CV."
+        },
+        "cvFileSize": {
+          "type": "integer",
+          "description": "Original file size in bytes (max 5 MB)."
+        },
+        "cvMimeType": {
+          "type": "string",
+          "enum": [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ],
+          "description": "MIME type of the applicant CV."
+        },
+        "hasCvFile": {
+          "type": "boolean",
+          "description": "True when CV content is stored in the files/cv subcollection document."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "shortlisted", "accepted", "rejected"],
+          "description": "Review status managed by the admin."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Private admin review notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "university",
+        "track",
+        "message",
+        "cvFileName",
+        "cvFileSize",
+        "cvMimeType",
+        "hasCvFile",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InternshipCvFile": {
+      "title": "InternshipCvFile",
+      "description": "Private subcollection document holding an uploaded CV encoded as a data URL (up to 650 KB binary).",
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Original CV filename."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ],
+          "description": "MIME type of the CV."
+        },
+        "size": {
+          "type": "integer",
+          "description": "Binary file size in bytes (max 650 KB)."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 920000,
+          "description": "Base64 data URL of the uploaded CV file."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["fileName", "mimeType", "size", "dataUrl", "createdAt"]
+    },
+    "ServiceInquiry": {
+      "title": "ServiceInquiry",
+      "description": "Client inquiry submitted through the CoreSudo Labs Contact form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Client name or organization."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Client email address."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000,
+          "description": "Project details or inquiry message."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "in_progress", "closed"],
+          "description": "Review status managed by the admin."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Private admin review notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "message",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only admin roster document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/internshipApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/InternshipApplication" },
+      "description": "Stores submitted internship applications; public create-only, admin-only read/update/delete."
+    },
+    "/internshipApplications/{applicationId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/InternshipCvFile" },
+      "description": "Stores private uploaded CV payloads (doc id 'cv') atomically tied to the parent application; admin-only read/delete."
+    },
+    "/serviceInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ServiceInquiry" },
+      "description": "Stores submitted service/contact inquiries; public create-only, admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin access roster keyed by Auth UID; client writes forbidden."
+    }
+  }
+}

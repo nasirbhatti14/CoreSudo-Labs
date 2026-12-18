@@ -10,9 +10,9 @@ import {
   Check, 
   AlertCircle,
   ExternalLink,
-  Clock,
-  MapPin
+  Clock
 } from 'lucide-react';
+import { submitServiceInquiry } from '../lib/submissions';
 
 interface FormData {
   name: string;
@@ -38,6 +38,8 @@ export const Contact: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [lastSubmitted, setLastSubmitted] = useState<FormData | null>(null);
+  const [submittedRefId, setSubmittedRefId] = useState<string>('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const phoneDisplay = '+92 305 9555630';
@@ -56,6 +58,8 @@ export const Contact: React.FC = () => {
       errs.name = 'Please provide your full name or company name.';
     } else if (fieldValues.name.trim().length < 2) {
       errs.name = 'Name must be at least 2 characters.';
+    } else if (fieldValues.name.trim().length > 120) {
+      errs.name = 'Name must be 120 characters or fewer.';
     }
 
     // Email validation
@@ -64,6 +68,8 @@ export const Contact: React.FC = () => {
       errs.email = 'Please provide an email address.';
     } else if (!emailRegex.test(fieldValues.email.trim())) {
       errs.email = 'Please provide a valid email address (e.g., name@domain.com).';
+    } else if (fieldValues.email.trim().length > 160) {
+      errs.email = 'Email must be 160 characters or fewer.';
     }
 
     // Message validation
@@ -71,6 +77,8 @@ export const Contact: React.FC = () => {
       errs.message = 'Please provide a brief message or project description.';
     } else if (fieldValues.message.trim().length < 10) {
       errs.message = 'Message must be at least 10 characters so we can understand your requirements.';
+    } else if (fieldValues.message.trim().length > 3000) {
+      errs.message = 'Message must be 3000 characters or fewer.';
     }
 
     return errs;
@@ -94,8 +102,9 @@ export const Contact: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     setTouched({ name: true, email: true, message: true });
 
     const validationErrors = validate();
@@ -107,29 +116,28 @@ export const Contact: React.FC = () => {
 
     setIsSubmitting(true);
     const submittedPayload = { ...formData };
-    setLastSubmitted(submittedPayload);
 
-    // Prepare mailto link directed to coresudolabs@gmail.com
-    const subject = encodeURIComponent(`Project Inquiry from ${submittedPayload.name} - CoreSudo Labs`);
-    const body = encodeURIComponent(
-      `Hi CoreSudo Labs Team,\n\nName / Organization: ${submittedPayload.name}\nEmail: ${submittedPayload.email}\n\nProject Requirements / Message:\n${submittedPayload.message}\n\n---\nSent via CoreSudo Labs Contact Portal`
-    );
-    const mailtoUrl = `mailto:${primaryEmail}?subject=${subject}&body=${body}`;
+    try {
+      const result = await submitServiceInquiry({
+        name: submittedPayload.name,
+        email: submittedPayload.email,
+        message: submittedPayload.message,
+      });
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+      setLastSubmitted(submittedPayload);
+      setSubmittedRefId(result.id.slice(0, 8).toUpperCase());
       setIsSuccess(true);
       setFormData({ name: '', email: '', message: '' });
       setTouched({});
       setErrors({});
-
-      // Open email client
-      try {
-        window.location.href = mailtoUrl;
-      } catch (err) {
-        console.error('Failed to trigger mail client', err);
-      }
-    }, 700);
+    } catch (err) {
+      console.error('Failed to save service inquiry:', err);
+      setSubmitError(
+        'Could not send your message right now. Please check your connection and try again, or reach out directly on WhatsApp.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyEmail = () => {
@@ -333,10 +341,10 @@ export const Contact: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="text-xl sm:text-2xl font-bold text-[#1C1C1C] font-display">
-                      Inquiry Dispatched!
+                      Message Received!
                     </h4>
                     <p className="text-sm text-[#4A4A4A] max-w-md mx-auto leading-relaxed mt-2">
-                      Your message is directed straight to <strong className="text-[#0F4C4C] font-semibold">{primaryEmail}</strong>. If your email app did not open automatically, you can also send it directly via WhatsApp for an immediate response.
+                      Your inquiry has been saved for the <strong className="text-[#0F4C4C] font-semibold">CoreSudo Labs</strong> team{submittedRefId ? <> (Ref: <span className="font-mono font-semibold text-[#1C1C1C] tabular-nums">{submittedRefId}</span>)</> : null}. You can also message us on WhatsApp or email directly for a faster response.
                     </p>
                   </div>
 
@@ -345,7 +353,9 @@ export const Contact: React.FC = () => {
                     {lastSubmitted && (
                       <a
                         href={`https://wa.me/${phoneRaw}?text=${encodeURIComponent(
-                          `Hello CoreSudo Labs! My name is ${lastSubmitted.name} (${lastSubmitted.email}).\n\nProject inquiry: ${lastSubmitted.message}`
+                          `Hello CoreSudo Labs! My name is ${lastSubmitted.name} (${lastSubmitted.email}).${
+                            submittedRefId ? `\nReference ID: ${submittedRefId}` : ''
+                          }\n\nProject inquiry: ${lastSubmitted.message}`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -360,7 +370,7 @@ export const Contact: React.FC = () => {
                       href={`mailto:${primaryEmail}?subject=${encodeURIComponent(
                         `Project Inquiry from ${lastSubmitted?.name || 'Client'} - CoreSudo Labs`
                       )}&body=${encodeURIComponent(
-                        `Name: ${lastSubmitted?.name || ''}\nEmail: ${lastSubmitted?.email || ''}\n\nMessage:\n${lastSubmitted?.message || ''}`
+                        `${submittedRefId ? `Reference ID: ${submittedRefId}\n` : ''}Name: ${lastSubmitted?.name || ''}\nEmail: ${lastSubmitted?.email || ''}\n\nMessage:\n${lastSubmitted?.message || ''}`
                       )}`}
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] shadow-xs transition-colors"
                     >
@@ -375,6 +385,8 @@ export const Contact: React.FC = () => {
                       onClick={() => {
                         setIsSuccess(false);
                         setLastSubmitted(null);
+                        setSubmittedRefId('');
+                        setSubmitError(null);
                       }}
                       className="text-xs font-semibold text-[#4A4A4A] hover:text-[#0F4C4C] underline transition-colors cursor-pointer"
                     >
@@ -474,6 +486,17 @@ export const Contact: React.FC = () => {
                       </p>
                     )}
                   </div>
+
+                  {/* Submission Error */}
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <div>
