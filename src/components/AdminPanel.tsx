@@ -438,6 +438,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
       if (trackFilter !== 'all' && item.track !== trackFilter) return false;
       if (!q) return true;
       return (
+        item.refId.toLowerCase().includes(q) ||
         item.fullName.toLowerCase().includes(q) ||
         item.email.toLowerCase().includes(q) ||
         item.phone.toLowerCase().includes(q) ||
@@ -465,6 +466,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
       triggerCsvDownload(
         `coresudo-internships-${new Date().toISOString().slice(0, 10)}.csv`,
         [
+          'Reference ID',
           'Full Name',
           'Email',
           'Phone/WhatsApp',
@@ -478,6 +480,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
           'Admin Notes',
         ],
         filteredInternships.map((item) => [
+          item.refId,
           item.fullName,
           item.email,
           item.phone,
@@ -544,7 +547,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
               CoreSudo Labs Admin
             </h1>
             <p className="text-sm text-[#4A4A4A] leading-relaxed">
-              Sign in with Google using <strong className="text-[#1C1C1C] font-semibold">{ADMIN_EMAIL}</strong> to view internship applications and service inquiries.
+              Sign in with an authorized Google administrator account to view internship applications and service inquiries.
             </p>
           </div>
 
@@ -602,7 +605,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
               Access Restricted
             </h1>
             <p className="text-sm text-[#4A4A4A] leading-relaxed">
-              You are signed in as <strong className="text-[#1C1C1C] break-all">{user.email}</strong>. Only the verified administrator account (<strong className="text-[#0F4C4C]">{ADMIN_EMAIL}</strong>) can access submissions.
+              You are signed in as <strong className="text-[#1C1C1C] break-all">{user.email}</strong>. This account is not authorized to access the admin portal. Please sign in with the authorized administrator account.
             </p>
           </div>
 
@@ -793,7 +796,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search name, email..."
+                  placeholder={
+                    activeTab === 'internships'
+                      ? 'Search ref ID, name, email...'
+                      : 'Search name, email...'
+                  }
                   aria-label="Search submissions"
                   className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#EFEBE3] border border-[#DDD8CC] text-sm text-[#1C1C1C] placeholder:text-[#4A4A4A]/60 focus:border-[#0F4C4C]"
                 />
@@ -892,6 +899,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#DDD8CC] text-xs font-semibold text-[#1C1C1C] bg-[#E8E2D7]/60">
+                          <th className="py-3.5 px-4">Ref ID</th>
                           <th className="py-3.5 px-4">Applicant</th>
                           <th className="py-3.5 px-4">Track</th>
                           <th className="py-3.5 px-4">University</th>
@@ -907,6 +915,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
                             key={app.id}
                             className="hover:bg-[#F7F5F0]/60 transition-colors"
                           >
+                            <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#0F4C4C] whitespace-nowrap tabular-nums">
+                              {app.refId}
+                            </td>
                             <td className="py-3.5 px-4">
                               <div className="font-semibold text-[#1C1C1C]">{app.fullName}</div>
                               <div className="text-xs text-[#4A4A4A]">{app.email}</div>
@@ -989,6 +1000,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
+                          <div className="font-mono text-xs font-semibold text-[#0F4C4C] tabular-nums mb-0.5">
+                            {app.refId}
+                          </div>
                           <div className="font-bold text-[#1C1C1C] truncate">
                             {app.fullName}
                           </div>
@@ -1215,12 +1229,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-xs font-semibold text-[#7A9A8B]">Email</dt>
-                <dd className="text-[#1C1C1C] break-all mt-0.5">{selectedInternship.email}</dd>
+                <dt className="text-xs font-semibold text-[#7A9A8B]">Reference ID</dt>
+                <dd className="text-[#0F4C4C] font-mono font-semibold mt-0.5 tabular-nums">
+                  {selectedInternship.refId}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold text-[#7A9A8B]">Phone / WhatsApp</dt>
                 <dd className="text-[#1C1C1C] font-mono mt-0.5">{selectedInternship.phone}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold text-[#7A9A8B]">Email</dt>
+                <dd className="text-[#1C1C1C] break-all mt-0.5">{selectedInternship.email}</dd>
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-xs font-semibold text-[#7A9A8B]">University</dt>
@@ -1270,7 +1290,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
             <div className="flex flex-wrap gap-2.5">
               <a
                 href={`https://wa.me/${normalizeWhatsAppPhone(selectedInternship.phone)}?text=${encodeURIComponent(
-                  `Hello ${selectedInternship.fullName}, regarding your ${selectedInternship.track} internship application at CoreSudo Labs...`
+                  `Hello ${selectedInternship.fullName}, regarding your ${selectedInternship.track} internship application (${selectedInternship.refId}) at CoreSudo Labs...`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1281,7 +1301,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToSite }) => {
               </a>
               <a
                 href={`mailto:${selectedInternship.email}?subject=${encodeURIComponent(
-                  `CoreSudo Labs Internship: ${selectedInternship.track}`
+                  `CoreSudo Labs Internship: ${selectedInternship.track} (${selectedInternship.refId})`
                 )}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold text-[#1C1C1C] bg-[#EFEBE3] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
               >

@@ -56,6 +56,7 @@ export type ServiceStatus = (typeof SERVICE_STATUS_OPTIONS)[number];
 
 export interface InternshipApplicationRecord {
   id: string;
+  refId: string;
   fullName: string;
   email: string;
   phone: string;
@@ -88,6 +89,32 @@ export interface StoredCvPayload {
   mimeType: string;
   size: number;
   dataUrl: string;
+}
+
+const REF_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generateInternshipRefId(): string {
+  const bytes = new Uint8Array(7);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+    const suffix = Array.from(
+      bytes,
+      (b) => REF_ID_ALPHABET[b % REF_ID_ALPHABET.length]
+    ).join('');
+    return `CSL${suffix}`;
+  }
+  const fallback = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(-7)
+    .padStart(7, 'X');
+  return `CSL${fallback}`;
+}
+
+export function formatInternshipRefId(docId: string): string {
+  if (/^CSL[A-Z0-9]+$/.test(docId)) return docId;
+  if (docId.startsWith('CSL-')) return `CSL${docId.slice(4).toUpperCase()}`;
+  return `CSL${docId.slice(0, 7).toUpperCase()}`;
 }
 
 function generateSafeDocId(): string {
@@ -139,8 +166,8 @@ export interface SubmitInternshipInput {
 
 export async function submitInternshipApplication(
   input: SubmitInternshipInput
-): Promise<{ id: string; cvStoredInCloud: boolean }> {
-  const applicationId = generateSafeDocId();
+): Promise<{ id: string; refId: string; cvStoredInCloud: boolean }> {
+  const applicationId = generateInternshipRefId();
   const appPath = `internshipApplications/${applicationId}`;
   const mimeType = resolveCvMimeType(input.cvFile) ?? 'application/pdf';
 
@@ -186,7 +213,7 @@ export async function submitInternshipApplication(
     }
 
     await batch.commit();
-    return { id: applicationId, cvStoredInCloud: hasCvFile };
+    return { id: applicationId, refId: applicationId, cvStoredInCloud: hasCvFile };
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, appPath);
   }
@@ -236,6 +263,7 @@ export async function fetchInternshipApplications(): Promise<InternshipApplicati
       const data = d.data();
       return {
         id: d.id,
+        refId: formatInternshipRefId(d.id),
         fullName: String(data.fullName ?? ''),
         email: String(data.email ?? ''),
         phone: String(data.phone ?? ''),

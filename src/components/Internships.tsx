@@ -434,7 +434,7 @@ export const Internships: React.FC = () => {
 
       setSubmittedData(payload);
       setSubmittedCvName(cvName);
-      setSubmittedRefId(result.id.slice(0, 8).toUpperCase());
+      setSubmittedRefId(result.refId);
       setCvStoredInCloud(result.cvStoredInCloud);
       setIsSuccess(true);
       setFormData(INITIAL_FORM);
