@@ -4,9 +4,15 @@ import { Logo } from './Logo';
 
 interface NavbarProps {
   activeSection: string;
+  currentPath: string;
+  onNavigate: (href: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeSection,
+  currentPath,
+  onNavigate,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -19,25 +25,28 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   }, []);
 
   const navLinks = [
-    { name: 'Home', href: '#home' },
-    { name: 'Services', href: '#services' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Internships', href: '#internships' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'Home', href: '/' },
+    { name: 'Services', href: '/#services' },
+    { name: 'Projects', href: '/#projects' },
+    { name: 'Internships', href: '/#internships' },
+    { name: 'About', href: '/about' },
+    { name: 'Blog', href: '/blog' },
   ];
+
+  const isLinkActive = (href: string): boolean => {
+    if (href === '/') return currentPath === '/' && activeSection === 'home';
+    if (href === '/about') return currentPath === '/about' || (currentPath === '/' && activeSection === 'about');
+    if (href === '/blog') return currentPath === '/blog' || currentPath.startsWith('/blog/');
+    if (href.startsWith('/#')) {
+      return currentPath === '/' && activeSection === href.slice(2);
+    }
+    return currentPath === href;
+  };
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      const top = element.getBoundingClientRect().top + window.pageYOffset - 80;
-      window.scrollTo({
-        top: Math.max(0, top),
-        behavior: 'smooth',
-      });
-    }
+    onNavigate(href);
   };
 
   return (
@@ -50,10 +59,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Zone 1: Brand Wordmark with Official Logo */}
+          {/* Brand Wordmark */}
           <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, '#home')}
+            href="/"
+            onClick={(e) => handleNavClick(e, '/')}
             className="flex items-center gap-3 group text-left cursor-pointer whitespace-nowrap shrink-0"
             aria-label="CoreSudo Labs Home"
           >
@@ -65,18 +74,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             </div>
           </a>
 
-          {/* Zone 2: Desktop Navigation Links (Clean text with subtle underlines) */}
+          {/* Desktop Navigation Links */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-5 lg:gap-7"
           >
             {navLinks.map((link) => {
-              const isActive = activeSection === link.name.toLowerCase();
+              const isActive = isLinkActive(link.href);
               return (
                 <a
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`text-sm font-medium tracking-wide transition-colors relative py-1 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#0F4C4C] font-semibold'
@@ -92,18 +102,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             })}
           </nav>
 
-          {/* Zone 3: Primary Action & Mobile Hamburger */}
+          {/* Primary Action & Mobile Hamburger */}
           <div className="flex items-center gap-3">
             <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, '#contact')}
+              href="/#contact"
+              onClick={(e) => handleNavClick(e, '/#contact')}
               className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-all duration-200 shadow-xs active:scale-[0.98] whitespace-nowrap shrink-0"
             >
               <span>Contact Us</span>
-              <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" />
+              <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
             </a>
 
-            {/* Mobile Hamburger Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -112,9 +121,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
+                <X className="w-6 h-6" aria-hidden="true" />
               ) : (
-                <Menu className="w-6 h-6" />
+                <Menu className="w-6 h-6" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -126,12 +135,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
         <div className="md:hidden border-b border-[#DDD8CC] bg-[#F7F5F0] px-4 pt-3 pb-6 space-y-2 shadow-lg animate-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col space-y-1">
             {navLinks.map((link) => {
-              const isActive = activeSection === link.name.toLowerCase();
+              const isActive = isLinkActive(link.href);
               return (
                 <a
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`px-3 py-2.5 rounded-md text-base font-medium transition-colors ${
                     isActive
                       ? 'bg-[#EFEBE3] text-[#0F4C4C] font-semibold'
@@ -146,12 +156,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
 
           <div className="pt-3 border-t border-[#DDD8CC]">
             <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, '#contact')}
+              href="/#contact"
+              onClick={(e) => handleNavClick(e, '/#contact')}
               className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-base font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors shadow-xs"
             >
               <span>Contact Us</span>
-              <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" />
+              <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
             </a>
           </div>
         </div>
