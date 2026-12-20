@@ -138,8 +138,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
               </li>
               <li>
                 <a
-                  href="/#internships"
-                  onClick={(e) => handleLinkClick(e, '/#internships')}
+                  href="/internships"
+                  onClick={(e) => handleLinkClick(e, '/internships')}
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Internships
@@ -152,6 +152,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   About
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/founder"
+                  onClick={(e) => handleLinkClick(e, '/founder')}
+                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
+                >
+                  Founder
                 </a>
               </li>
               <li>
@@ -251,6 +260,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Terms
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/certificate-verify"
+                  onClick={(e) => handleLinkClick(e, '/certificate-verify')}
+                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
+                >
+                  Verify Certificate
                 </a>
               </li>
               <li>

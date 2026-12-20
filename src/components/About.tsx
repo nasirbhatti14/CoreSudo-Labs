@@ -77,11 +77,18 @@ export const About: React.FC<AboutProps> = ({ onNavigate }) => {
                     <ArrowRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
                   </a>
                   <a
-                    href="#internships"
-                    onClick={(e) => handleLink(e, '/#internships')}
+                    href="/founder"
+                    onClick={(e) => handleLink(e, '/founder')}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#1C1C1C] bg-[#F7F5F0] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
                   >
-                    <span>Apply for Internship</span>
+                    <span>Meet the Founder</span>
+                  </a>
+                  <a
+                    href="/internships"
+                    onClick={(e) => handleLink(e, '/internships')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#1C1C1C] bg-[#F7F5F0] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
+                  >
+                    <span>View Internships</span>
                   </a>
                 </div>
               </div>
@@ -162,13 +169,21 @@ export const About: React.FC<AboutProps> = ({ onNavigate }) => {
 
                 <div className="pt-4 border-t border-[#DDD8CC] flex flex-wrap items-center gap-2.5">
                   <a
-                    href="https://www.linkedin.com/in/nasir-iqbal-se"
+                    href="/founder"
+                    onClick={(e) => handleLink(e, '/founder')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors"
+                  >
+                    <span>Full Profile</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#7A9A8B]" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/nasir-iqbal-se/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1C1C1C] bg-[#F7F5F0] hover:bg-[#EFEBE3] border border-[#DDD8CC] transition-colors"
                     aria-label="Nasir Iqbal on LinkedIn"
                   >
-                    <Linkedin className="w-3.5 h-3.5 text-[#7A9A8B]" aria-hidden="true" />
+                    <Linkedin className="w-3.5 h-3.5 text-[#0F4C4C]" aria-hidden="true" />
                     <span>LinkedIn</span>
                   </a>
                   <a

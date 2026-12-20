@@ -26,16 +26,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'Services', href: '/#services' },
-    { name: 'Projects', href: '/#projects' },
-    { name: 'Internships', href: '/#internships' },
+    { name: 'Internships', href: '/internships' },
     { name: 'About', href: '/about' },
+    { name: 'Founder', href: '/founder' },
     { name: 'Blog', href: '/blog' },
   ];
 
   const isLinkActive = (href: string): boolean => {
     if (href === '/') return currentPath === '/' && activeSection === 'home';
-    if (href === '/about') return currentPath === '/about' || (currentPath === '/' && activeSection === 'about');
+    if (href === '/internships') {
+      return (
+        currentPath === '/internships' ||
+        currentPath.startsWith('/internships/') ||
+        (currentPath === '/' && activeSection === 'internships')
+      );
+    }
+    if (href === '/about') {
+      return currentPath === '/about' || (currentPath === '/' && activeSection === 'about');
+    }
+    if (href === '/founder') return currentPath === '/founder';
     if (href === '/blog') return currentPath === '/blog' || currentPath.startsWith('/blog/');
     if (href.startsWith('/#')) {
       return currentPath === '/' && activeSection === href.slice(2);

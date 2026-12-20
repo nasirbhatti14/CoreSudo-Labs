@@ -3,7 +3,12 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Projects } from './components/Projects';
-import { Internships } from './components/Internships';
+import { InternshipsTeaser } from './components/InternshipsTeaser';
+import { InternshipsPage } from './components/InternshipsPage';
+import { InternshipTrackPage } from './components/InternshipTrackPage';
+import { FounderPage } from './components/FounderPage';
+import { CertificateVerifyPage } from './components/CertificateVerifyPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -15,35 +20,32 @@ import { BlogPostPage } from './components/BlogPostPage';
 import { AdminPanel } from './components/AdminPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { MessageSquare } from 'lucide-react';
-import { getBlogPostBySlug } from './data/blogPosts';
-import {
-  SITE_URL,
-  SITE_NAME,
-  SITE_LOGO_URL,
-  HOME_SEO,
-  ABOUT_SEO,
-  PRIVACY_SEO,
-  TERMS_SEO,
-  BLOG_LIST_SEO,
-  applyPageSeo,
-} from './lib/seo';
+import { applyPageSeo, getSeoForPath } from './lib/seo';
 
 function normalizePath(rawPath: string): string {
   const cleaned = rawPath.replace(/\/+$/, '');
   return cleaned === '' ? '/' : cleaned;
 }
 
-function isAdminLocation(): boolean {
+function isAdminLocation(overridePath?: string): boolean {
+  if (overridePath !== undefined) {
+    return normalizePath(overridePath) === '/admin';
+  }
   if (typeof window === 'undefined') return false;
   return normalizePath(window.location.pathname) === '/admin' || window.location.hash === '#admin';
 }
 
-export default function App() {
+export interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps = {}) {
   const [activeSection, setActiveSection] = useState('home');
-  const [currentPath, setCurrentPath] = useState<string>(() =>
-    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
-  );
-  const [showAdmin, setShowAdmin] = useState<boolean>(isAdminLocation);
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (initialPath !== undefined) return normalizePath(initialPath);
+    return typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/';
+  });
+  const [showAdmin, setShowAdmin] = useState<boolean>(() => isAdminLocation(initialPath));
 
   const scrollToSection = useCallback((sectionId: string) => {
     const attemptScroll = (tries = 0) => {
@@ -124,111 +126,7 @@ export default function App() {
       return;
     }
 
-    if (currentPath === '/about') {
-      applyPageSeo(ABOUT_SEO);
-      return;
-    }
-
-    if (currentPath === '/privacy-policy') {
-      applyPageSeo(PRIVACY_SEO);
-      return;
-    }
-
-    if (currentPath === '/terms') {
-      applyPageSeo(TERMS_SEO);
-      return;
-    }
-
-    if (currentPath === '/blog') {
-      applyPageSeo(BLOG_LIST_SEO);
-      return;
-    }
-
-    if (currentPath.startsWith('/blog/')) {
-      const slug = currentPath.slice('/blog/'.length);
-      const post = getBlogPostBySlug(slug);
-      if (post) {
-        applyPageSeo({
-          title: post.metaTitle,
-          description: post.metaDescription,
-          path: `/blog/${post.slug}`,
-          type: 'article',
-          jsonLd: [
-            {
-              '@context': 'https://schema.org',
-              '@type': 'Article',
-              headline: post.title,
-              description: post.metaDescription,
-              image: SITE_LOGO_URL,
-              datePublished: post.dateIso,
-              dateModified: post.dateIso,
-              author: {
-                '@type': 'Person',
-                name: post.author,
-              },
-              publisher: {
-                '@type': 'Organization',
-                name: SITE_NAME,
-                url: `${SITE_URL}/`,
-                logo: {
-                  '@type': 'ImageObject',
-                  url: SITE_LOGO_URL,
-                },
-              },
-              mainEntityOfPage: {
-                '@type': 'WebPage',
-                '@id': `${SITE_URL}/blog/${post.slug}`,
-              },
-            },
-            {
-              '@context': 'https://schema.org',
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                {
-                  '@type': 'ListItem',
-                  position: 1,
-                  name: 'Home',
-                  item: `${SITE_URL}/`,
-                },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: 'Blog',
-                  item: `${SITE_URL}/blog`,
-                },
-                {
-                  '@type': 'ListItem',
-                  position: 3,
-                  name: post.title,
-                  item: `${SITE_URL}/blog/${post.slug}`,
-                },
-              ],
-            },
-            {
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: post.faqs.map((faq) => ({
-                '@type': 'Question',
-                name: faq.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: faq.answer,
-                },
-              })),
-            },
-          ],
-        });
-        return;
-      }
-      applyPageSeo({
-        title: 'Article Not Found | CoreSudo Labs',
-        description: 'The requested article could not be found on CoreSudo Labs.',
-        path: currentPath,
-      });
-      return;
-    }
-
-    applyPageSeo(HOME_SEO);
+    applyPageSeo(getSeoForPath(currentPath));
   }, [currentPath, showAdmin]);
 
   // Scroll-spy on home page sections
@@ -273,8 +171,33 @@ export default function App() {
   }
 
   const renderMainContent = () => {
+    if (currentPath === '/') {
+      return (
+        <>
+          <Hero />
+          <Services />
+          <Projects />
+          <InternshipsTeaser onNavigate={navigate} />
+          <About onNavigate={navigate} />
+          <Contact />
+        </>
+      );
+    }
     if (currentPath === '/about') {
       return <AboutPage onNavigate={navigate} />;
+    }
+    if (currentPath === '/founder') {
+      return <FounderPage onNavigate={navigate} />;
+    }
+    if (currentPath === '/internships') {
+      return <InternshipsPage onNavigate={navigate} />;
+    }
+    if (currentPath.startsWith('/internships/')) {
+      const slug = currentPath.slice('/internships/'.length);
+      return <InternshipTrackPage slug={slug} onNavigate={navigate} />;
+    }
+    if (currentPath === '/certificate-verify') {
+      return <CertificateVerifyPage onNavigate={navigate} />;
     }
     if (currentPath === '/privacy-policy') {
       return <PrivacyPolicyPage onNavigate={navigate} />;
@@ -290,16 +213,7 @@ export default function App() {
       return <BlogPostPage slug={slug} onNavigate={navigate} />;
     }
 
-    return (
-      <>
-        <Hero />
-        <Services />
-        <Projects />
-        <Internships />
-        <About onNavigate={navigate} />
-        <Contact />
-      </>
-    );
+    return <NotFoundPage onNavigate={navigate} />;
   };
 
   return (

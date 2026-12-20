@@ -59,6 +59,13 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
 
   const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug);
 
+  const ctaHref =
+    post.slug === 'python-developer-roadmap-for-beginners'
+      ? '/internships/python-development'
+      : post.slug === 'ai-machine-learning-roadmap-for-beginners'
+      ? '/internships/ai-machine-learning'
+      : '/internships';
+
   const tocItems = [
     ...post.sections.map((section) => ({
       id: section.id,
@@ -153,7 +160,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#4A4A4A]">
               <span className="inline-flex items-center gap-1.5">
                 <User className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
-                <span>{post.author}</span>
+                <a
+                  href="/founder"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/founder');
+                  }}
+                  className="hover:text-[#0F4C4C] underline-offset-2 hover:underline transition-colors"
+                >
+                  {post.author}
+                </a>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
@@ -323,10 +339,10 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
             </p>
             <div className="pt-1">
               <a
-                href="/#internships"
+                href={ctaHref}
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/#internships');
+                  onNavigate(ctaHref);
                 }}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-[#0F4C4C] bg-[#F7F5F0] hover:bg-[#EFEBE3] transition-colors"
               >
@@ -364,6 +380,19 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
               <p className="text-sm sm:text-base text-[#1C1C1C] leading-relaxed">
                 {post.authorBio}
               </p>
+              <div className="pt-1">
+                <a
+                  href="/founder"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/founder');
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C4C] hover:text-[#0A3737]"
+                >
+                  <span>View Founder Profile</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </aside>
         </article>

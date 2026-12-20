@@ -1,2 +1,9 @@
-# Netlify SPA redirect
-/*    /index.html   200
+# Redirect www to non-www canonical domain
+https://www.coresudolabs.dev/* https://coresudolabs.dev/:splat 301!
+
+# Admin portal (client-side SPA route)
+/admin /index.html 200
+/admin/* /index.html 200
+
+# Custom 404 fallback (static pre-rendered routes take precedence automatically)
+/* /404.html 404

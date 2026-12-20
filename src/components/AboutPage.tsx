@@ -232,12 +232,23 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <a
-                  href="https://www.linkedin.com/in/nasir-iqbal-se"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/founder"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/founder');
+                  }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors"
                 >
-                  <Linkedin className="w-3.5 h-3.5 text-[#7A9A8B]" aria-hidden="true" />
+                  <span>View Founder Profile</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#7A9A8B]" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/nasir-iqbal-se/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#1C1C1C] bg-[#F7F5F0] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
+                >
+                  <Linkedin className="w-3.5 h-3.5 text-[#0F4C4C]" aria-hidden="true" />
                   <span>LinkedIn</span>
                 </a>
                 <a
@@ -277,14 +288,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <ArrowRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
           </a>
           <a
-            href="/#internships"
+            href="/internships"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/#internships');
+              onNavigate('/internships');
             }}
             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-[#1C1C1C] bg-[#EFEBE3] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
           >
-            <span>Apply for Internship</span>
+            <span>Explore Internships</span>
             <ArrowRight className="w-4 h-4 text-[#0F4C4C]" aria-hidden="true" />
           </a>
         </section>
