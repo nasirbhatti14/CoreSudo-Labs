@@ -239,7 +239,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors"
                 >
-                  <span>View Founder Profile</span>
+                  <span>Meet the Founder</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#7A9A8B]" aria-hidden="true" />
                 </a>
                 <a
@@ -277,10 +277,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         {/* CTAs */}
         <section className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           <a
-            href="/#contact"
+            href="/contact"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/#contact');
+              onNavigate('/contact');
             }}
             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors shadow-xs"
           >

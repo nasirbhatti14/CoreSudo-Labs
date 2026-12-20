@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
+import { ServicesPage } from './components/ServicesPage';
+import { ContactPage } from './components/ContactPage';
 import { Projects } from './components/Projects';
 import { InternshipsTeaser } from './components/InternshipsTeaser';
 import { InternshipsPage } from './components/InternshipsPage';
@@ -175,13 +177,19 @@ export default function App({ initialPath }: AppProps = {}) {
       return (
         <>
           <Hero />
-          <Services />
+          <Services onNavigate={navigate} />
           <Projects />
           <InternshipsTeaser onNavigate={navigate} />
           <About onNavigate={navigate} />
           <Contact />
         </>
       );
+    }
+    if (currentPath === '/services') {
+      return <ServicesPage onNavigate={navigate} />;
+    }
+    if (currentPath === '/contact') {
+      return <ContactPage onNavigate={navigate} />;
     }
     if (currentPath === '/about') {
       return <AboutPage onNavigate={navigate} />;

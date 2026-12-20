@@ -267,8 +267,8 @@ export const InternshipTrackPage: React.FC<InternshipTrackPageProps> = ({
           </div>
         </section>
 
-        {/* Bottom Apply CTA */}
-        <div className="pt-4">
+        {/* Bottom Apply CTA & Services Cross-Link */}
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setModalOpen(true)}
@@ -277,6 +277,38 @@ export const InternshipTrackPage: React.FC<InternshipTrackPageProps> = ({
             <span>Apply for {track.title}</span>
             <ArrowRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
           </button>
+
+          <a
+            href={
+              track.slug === 'python-development'
+                ? '/services#python-backend'
+                : track.slug === 'ai-machine-learning' || track.slug === 'data-analysis'
+                ? '/services#ai-machine-learning'
+                : track.slug === 'web-development'
+                ? '/services#web-development'
+                : track.slug === 'ui-ux-design'
+                ? '/services#ui-ux-redesign'
+                : '/services'
+            }
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(
+                track.slug === 'python-development'
+                  ? '/services#python-backend'
+                  : track.slug === 'ai-machine-learning' || track.slug === 'data-analysis'
+                  ? '/services#ai-machine-learning'
+                  : track.slug === 'web-development'
+                  ? '/services#web-development'
+                  : track.slug === 'ui-ux-design'
+                  ? '/services#ui-ux-redesign'
+                  : '/services'
+              );
+            }}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F4C4C] hover:text-[#0A3737] hover:underline underline-offset-4 transition-colors"
+          >
+            <span>Need a client project built? View our services</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </a>
         </div>
 
         {/* Related Tracks & Blog Posts */}

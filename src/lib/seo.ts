@@ -4,6 +4,7 @@ import {
   INTERNSHIPS_HUB_FAQS,
   getInternshipTrackBySlug,
 } from '../data/internshipTracks';
+import { SERVICE_OFFERINGS, SERVICES_FAQS } from '../data/services';
 
 export const SITE_URL = 'https://coresudolabs.dev';
 export const SITE_NAME = 'CoreSudo Labs';
@@ -44,6 +45,21 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'PK',
+    },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Software Development Services',
+      itemListElement: SERVICE_OFFERINGS.map((service) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: service.title,
+          description: service.shortDescription,
+          url: service.linkHref
+            ? `${SITE_URL}${service.linkHref}`
+            : `${SITE_URL}/services#${service.id}`,
+        },
+      })),
     },
   };
 }
@@ -275,11 +291,75 @@ export const BLOG_LIST_SEO: PageSeoMeta = {
   ],
 };
 
+export const SERVICES_SEO: PageSeoMeta = {
+  title: 'Software Development Services - Web, Python & AI | CoreSudo Labs',
+  description:
+    'CoreSudo Labs offers web development, Python backend, AI/ML, and custom software services. Get a free quote for your project.',
+  path: '/services',
+  type: 'website',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'CoreSudo Labs Software Development Services',
+      itemListElement: SERVICE_OFFERINGS.map((service, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: service.title,
+        description: service.shortDescription,
+        url: service.linkHref
+          ? `${SITE_URL}${service.linkHref}`
+          : `${SITE_URL}/services#${service.id}`,
+      })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: SERVICES_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Services', path: '/services' },
+    ]),
+  ],
+};
+
+export const CONTACT_SEO: PageSeoMeta = {
+  title: 'Contact CoreSudo Labs | Get a Free Project Quote',
+  description:
+    'Contact CoreSudo Labs to discuss your web development, Python backend, AI/ML, or custom software project. Reach us by form, email, or WhatsApp.',
+  path: '/contact',
+  type: 'website',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: 'Contact CoreSudo Labs',
+      url: `${SITE_URL}/contact`,
+      description:
+        'Get in touch with CoreSudo Labs for project quotes, technical inquiries, or remote collaboration.',
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Contact', path: '/contact' },
+    ]),
+  ],
+};
+
 export function getSeoForPath(rawPath: string): PageSeoMeta {
   const cleaned = rawPath.replace(/\/+$/, '');
   const path = cleaned === '' ? '/' : cleaned;
 
   if (path === '/') return HOME_SEO;
+  if (path === '/services') return SERVICES_SEO;
+  if (path === '/contact') return CONTACT_SEO;
   if (path === '/about') return ABOUT_SEO;
   if (path === '/founder') return FOUNDER_SEO;
   if (path === '/internships') return INTERNSHIPS_SEO;

@@ -120,20 +120,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
               </li>
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services"
+                  onClick={(e) => handleLinkClick(e, '/services')}
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Services
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#projects"
-                  onClick={(e) => handleLinkClick(e, '/#projects')}
-                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
-                >
-                  Projects
                 </a>
               </li>
               <li>
@@ -143,6 +134,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Internships
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/blog"
+                  onClick={(e) => handleLinkClick(e, '/blog')}
+                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
+                >
+                  Blog
                 </a>
               </li>
               <li>
@@ -165,17 +165,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
               </li>
               <li>
                 <a
-                  href="/blog"
-                  onClick={(e) => handleLinkClick(e, '/blog')}
-                  className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
-                >
-                  Blog
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#contact"
-                  onClick={(e) => handleLinkClick(e, '/#contact')}
+                  href="/contact"
+                  onClick={(e) => handleLinkClick(e, '/contact')}
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Contact
@@ -192,8 +183,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
             <ul className="space-y-2.5 text-sm text-[#4A4A4A]">
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services#web-development"
+                  onClick={(e) => handleLinkClick(e, '/services#web-development')}
                   className="hover:text-[#0F4C4C] transition-colors"
                 >
                   Web Development
@@ -201,38 +192,38 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
               </li>
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services#python-backend"
+                  onClick={(e) => handleLinkClick(e, '/services#python-backend')}
                   className="hover:text-[#0F4C4C] transition-colors"
                 >
-                  Backend &amp; API Development
+                  Python &amp; Backend Development
                 </a>
               </li>
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services#ai-machine-learning"
+                  onClick={(e) => handleLinkClick(e, '/services#ai-machine-learning')}
                   className="hover:text-[#0F4C4C] transition-colors"
                 >
-                  AI &amp; Machine Learning (AI/ML)
+                  AI &amp; Machine Learning Solutions
                 </a>
               </li>
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services#desktop-management"
+                  onClick={(e) => handleLinkClick(e, '/services#desktop-management')}
                   className="hover:text-[#0F4C4C] transition-colors"
                 >
-                  AI &amp; Automation Solutions
+                  Desktop &amp; Management Software
                 </a>
               </li>
               <li>
                 <a
-                  href="/#services"
-                  onClick={(e) => handleLinkClick(e, '/#services')}
+                  href="/services#custom-web-apps"
+                  onClick={(e) => handleLinkClick(e, '/services#custom-web-apps')}
                   className="hover:text-[#0F4C4C] transition-colors"
                 >
-                  Custom Software Development
+                  Custom Web Applications
                 </a>
               </li>
             </ul>
@@ -282,8 +273,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, onNavigate }) => {
               </li>
               <li>
                 <a
-                  href="/#contact"
-                  onClick={(e) => handleLinkClick(e, '/#contact')}
+                  href="/contact"
+                  onClick={(e) => handleLinkClick(e, '/contact')}
                   className="text-[#4A4A4A] hover:text-[#0F4C4C] transition-colors"
                 >
                   Contact

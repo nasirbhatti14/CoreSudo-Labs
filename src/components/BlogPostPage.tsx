@@ -66,6 +66,22 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
       ? '/internships/ai-machine-learning'
       : '/internships';
 
+  const serviceLink =
+    post.slug === 'python-developer-roadmap-for-beginners'
+      ? {
+          href: '/services#python-backend',
+          label: 'Python and Backend Development services',
+        }
+      : post.slug === 'ai-machine-learning-roadmap-for-beginners'
+      ? {
+          href: '/services#ai-machine-learning',
+          label: 'AI and Machine Learning services',
+        }
+      : {
+          href: '/services',
+          label: 'software development services',
+        };
+
   const tocItems = [
     ...post.sections.map((section) => ({
       id: section.id,
@@ -160,16 +176,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#4A4A4A]">
               <span className="inline-flex items-center gap-1.5">
                 <User className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
-                <a
-                  href="/founder"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/founder');
-                  }}
-                  className="hover:text-[#0F4C4C] underline-offset-2 hover:underline transition-colors"
-                >
-                  {post.author}
-                </a>
+                <span>{post.author}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
@@ -337,7 +344,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
             <p className="text-sm sm:text-base text-[#F7F5F0]/90 leading-relaxed">
               {post.ctaDescription}
             </p>
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-4">
               <a
                 href={ctaHref}
                 onClick={(e) => {
@@ -348,6 +355,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
               >
                 <span>{post.ctaButtonLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={serviceLink.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(serviceLink.href);
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F7F5F0]/90 hover:text-[#F7F5F0] underline underline-offset-4 transition-colors"
+              >
+                <span>Explore {serviceLink.label}</span>
               </a>
             </div>
           </aside>
@@ -380,19 +397,6 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
               <p className="text-sm sm:text-base text-[#1C1C1C] leading-relaxed">
                 {post.authorBio}
               </p>
-              <div className="pt-1">
-                <a
-                  href="/founder"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/founder');
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C4C] hover:text-[#0A3737]"
-                >
-                  <span>View Founder Profile</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
             </div>
           </aside>
         </article>

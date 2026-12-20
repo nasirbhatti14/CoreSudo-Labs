@@ -26,7 +26,11 @@ interface FormErrors {
   message?: string;
 }
 
-export const Contact: React.FC = () => {
+interface ContactProps {
+  hideHeader?: boolean;
+}
+
+export const Contact: React.FC<ContactProps> = ({ hideHeader = false }) => {
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -148,23 +152,32 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-24 md:py-32 bg-[#F7F5F0] border-t border-[#DDD8CC]">
+    <section
+      id="contact"
+      className={
+        hideHeader
+          ? 'pt-10 pb-24 md:pb-32 bg-[#F7F5F0]'
+          : 'py-24 md:py-32 bg-[#F7F5F0] border-t border-[#DDD8CC]'
+      }
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16 md:mb-20 text-left">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0F4C4C] uppercase mb-3">
-            <span>Get In Touch</span>
-            <span aria-hidden="true" className="text-[#7A9A8B]">·</span>
-            <span>Direct Inquiries</span>
+        {!hideHeader && (
+          <div className="max-w-3xl mb-16 md:mb-20 text-left">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0F4C4C] uppercase mb-3">
+              <span>Get In Touch</span>
+              <span aria-hidden="true" className="text-[#7A9A8B]">·</span>
+              <span>Direct Inquiries</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1C1C1C] tracking-tight font-display text-balance">
+              Let's discuss your next engineering milestone.
+            </h2>
+            <p className="mt-4 text-base sm:text-lg text-[#4A4A4A] leading-relaxed">
+              Have a project in mind, need backend architecture consultation, or looking to automate complex workflows? Reach out through our direct channels or send a message below.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1C1C1C] tracking-tight font-display text-balance">
-            Let's discuss your next engineering milestone.
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#4A4A4A] leading-relaxed">
-            Have a project in mind, need backend architecture consultation, or looking to automate complex workflows? Reach out through our direct channels or send a message below.
-          </p>
-        </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
           

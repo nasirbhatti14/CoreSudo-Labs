@@ -26,14 +26,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks = [
     { name: 'Home', href: '/' },
+    { name: 'Services', href: '/services' },
     { name: 'Internships', href: '/internships' },
-    { name: 'About', href: '/about' },
-    { name: 'Founder', href: '/founder' },
     { name: 'Blog', href: '/blog' },
+    { name: 'About', href: '/about' },
   ];
 
   const isLinkActive = (href: string): boolean => {
     if (href === '/') return currentPath === '/' && activeSection === 'home';
+    if (href === '/services') {
+      return currentPath === '/services' || (currentPath === '/' && activeSection === 'services');
+    }
     if (href === '/internships') {
       return (
         currentPath === '/internships' ||
@@ -41,13 +44,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         (currentPath === '/' && activeSection === 'internships')
       );
     }
+    if (href === '/blog') return currentPath === '/blog' || currentPath.startsWith('/blog/');
     if (href === '/about') {
       return currentPath === '/about' || (currentPath === '/' && activeSection === 'about');
     }
-    if (href === '/founder') return currentPath === '/founder';
-    if (href === '/blog') return currentPath === '/blog' || currentPath.startsWith('/blog/');
-    if (href.startsWith('/#')) {
-      return currentPath === '/' && activeSection === href.slice(2);
+    if (href === '/contact') {
+      return currentPath === '/contact' || (currentPath === '/' && activeSection === 'contact');
     }
     return currentPath === href;
   };
@@ -57,6 +59,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileMenuOpen(false);
     onNavigate(href);
   };
+
+  const contactActive = isLinkActive('/contact');
 
   return (
     <header
@@ -111,14 +115,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Primary Action & Mobile Hamburger */}
+          {/* Primary Action (Contact) & Mobile Hamburger */}
           <div className="flex items-center gap-3">
             <a
-              href="/#contact"
-              onClick={(e) => handleNavClick(e, '/#contact')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-all duration-200 shadow-xs active:scale-[0.98] whitespace-nowrap shrink-0"
+              href="/contact"
+              onClick={(e) => handleNavClick(e, '/contact')}
+              aria-current={contactActive ? 'page' : undefined}
+              className={`hidden md:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 shadow-xs active:scale-[0.98] whitespace-nowrap shrink-0 ${
+                contactActive
+                  ? 'bg-[#0A3737] text-[#F7F5F0] ring-2 ring-[#7A9A8B]'
+                  : 'text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737]'
+              }`}
             >
-              <span>Contact Us</span>
+              <span>Contact</span>
               <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
             </a>
 
@@ -165,11 +174,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="pt-3 border-t border-[#DDD8CC]">
             <a
-              href="/#contact"
-              onClick={(e) => handleNavClick(e, '/#contact')}
+              href="/contact"
+              onClick={(e) => handleNavClick(e, '/contact')}
+              aria-current={contactActive ? 'page' : undefined}
               className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-base font-semibold text-[#F7F5F0] bg-[#0F4C4C] hover:bg-[#0A3737] transition-colors shadow-xs"
             >
-              <span>Contact Us</span>
+              <span>Contact</span>
               <ArrowUpRight className="w-4 h-4 text-[#7A9A8B]" aria-hidden="true" />
             </a>
           </div>

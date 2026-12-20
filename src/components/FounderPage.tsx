@@ -8,6 +8,7 @@ import {
   Code2,
   FolderGit2,
   ExternalLink,
+  Globe,
 } from 'lucide-react';
 import founderFallbackImage from '../assets/images/founder_nasir_iqbal_1790547737645.jpg';
 
@@ -143,6 +144,15 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onNavigate }) => {
                 >
                   <Github className="w-4 h-4 text-[#0F4C4C]" aria-hidden="true" />
                   <span>GitHub</span>
+                </a>
+                <a
+                  href="https://nasir-iqbal.netlify.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1C1C1C] bg-[#EFEBE3] hover:bg-[#E5DFD4] border border-[#DDD8CC] transition-colors"
+                >
+                  <Globe className="w-4 h-4 text-[#0F4C4C]" aria-hidden="true" />
+                  <span>Portfolio</span>
                 </a>
                 <a
                   href="/#contact"

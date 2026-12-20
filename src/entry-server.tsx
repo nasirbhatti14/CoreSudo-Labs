@@ -10,6 +10,8 @@ export { getSeoForPath, SITE_URL, SITE_NAME, SITE_LOGO_URL };
 export function getPrerenderRoutes(): string[] {
   return [
     '/',
+    '/services',
+    '/contact',
     '/about',
     '/founder',
     '/internships',
