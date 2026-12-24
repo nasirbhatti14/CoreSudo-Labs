@@ -1,5 +1,17 @@
 import React from 'react';
-import { ArrowRight, Clock, Calendar, Terminal, GraduationCap, Brain } from 'lucide-react';
+import {
+  ArrowRight,
+  Clock,
+  Calendar,
+  Terminal,
+  GraduationCap,
+  Brain,
+  Globe,
+  GitBranch,
+  Server,
+  Briefcase,
+  BarChart3,
+} from 'lucide-react';
 import { BLOG_POSTS, BlogPost } from '../data/blogPosts';
 
 interface BlogListPageProps {
@@ -7,6 +19,11 @@ interface BlogListPageProps {
 }
 
 const getPostIcon = (slug: string) => {
+  if (slug.includes('portfolio-website')) return Globe;
+  if (slug.includes('git-and-github')) return GitBranch;
+  if (slug.includes('fastapi-vs-django')) return Server;
+  if (slug.includes('freelancing')) return Briefcase;
+  if (slug.includes('used-car-price-prediction')) return BarChart3;
   if (slug.includes('python')) return Terminal;
   if (slug.includes('ai-machine-learning')) return Brain;
   return GraduationCap;

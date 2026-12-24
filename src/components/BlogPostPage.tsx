@@ -57,17 +57,39 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
     );
   }
 
-  const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug);
+  const legacyRelatedMap: Record<string, string[]> = {
+    'python-developer-roadmap-for-beginners': [
+      'fastapi-vs-django-which-should-you-learn',
+      'git-and-github-for-beginners',
+    ],
+    'how-to-get-a-remote-internship-as-a-student': [
+      'how-to-build-a-portfolio-website-for-developers',
+      'how-to-start-freelancing-as-a-student',
+    ],
+    'ai-machine-learning-roadmap-for-beginners': [
+      'used-car-price-prediction-machine-learning-project',
+      'fastapi-vs-django-which-should-you-learn',
+    ],
+  };
+
+  const targetRelatedSlugs = post.relatedSlugs ?? legacyRelatedMap[post.slug];
+  const relatedPosts = targetRelatedSlugs
+    ? targetRelatedSlugs
+        .map((s) => BLOG_POSTS.find((p) => p.slug === s))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    : BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
 
   const ctaHref =
-    post.slug === 'python-developer-roadmap-for-beginners'
+    post.ctaHref ??
+    (post.slug === 'python-developer-roadmap-for-beginners'
       ? '/internships/python-development'
       : post.slug === 'ai-machine-learning-roadmap-for-beginners'
       ? '/internships/ai-machine-learning'
-      : '/internships';
+      : '/internships');
 
   const serviceLink =
-    post.slug === 'python-developer-roadmap-for-beginners'
+    post.serviceLink ??
+    (post.slug === 'python-developer-roadmap-for-beginners'
       ? {
           href: '/services#python-backend',
           label: 'Python and Backend Development services',
@@ -80,7 +102,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
       : {
           href: '/services',
           label: 'software development services',
-        };
+        });
 
   const tocItems = [
     ...post.sections.map((section) => ({
@@ -260,12 +282,18 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
                   </p>
                 ))}
 
+                {section.code && (
+                  <pre className="bg-[#EFEBE3] border border-[#DDD8CC] rounded-xl p-4 sm:p-5 overflow-x-auto text-xs sm:text-sm text-[#1C1C1C] font-mono leading-relaxed">
+                    <code>{section.code}</code>
+                  </pre>
+                )}
+
                 {section.subsections && (
                   <div className="space-y-4 pt-1">
                     {section.subsections.map((sub) => (
                       <div
                         key={sub.heading}
-                        className="pl-4 border-l-2 border-[#DDD8CC] space-y-1"
+                        className="pl-4 border-l-2 border-[#DDD8CC] space-y-2"
                       >
                         <h3 className="text-lg font-bold text-[#1C1C1C] font-display">
                           {sub.heading}
@@ -273,6 +301,11 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
                         <p className="text-base text-[#4A4A4A] leading-[1.72]">
                           {sub.body}
                         </p>
+                        {sub.code && (
+                          <pre className="bg-[#EFEBE3] border border-[#DDD8CC] rounded-xl p-4 overflow-x-auto text-xs sm:text-sm text-[#1C1C1C] font-mono leading-relaxed">
+                            <code>{sub.code}</code>
+                          </pre>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -298,10 +331,41 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ slug, onNavigate }) 
                   </ul>
                 )}
 
+                {section.orderedList && (
+                  <ol className="space-y-2.5 pl-1 text-base text-[#4A4A4A] leading-[1.72] list-decimal list-inside marker:text-[#0F4C4C] marker:font-semibold">
+                    {section.orderedList.map((item) => (
+                      <li key={item} className="pl-1">
+                        {item}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
                 {section.closingParagraph && (
                   <p className="text-base sm:text-[1.0625rem] text-[#4A4A4A] leading-[1.78]">
                     {section.closingParagraph}
                   </p>
+                )}
+
+                {section.inlineLinks && section.inlineLinks.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {section.inlineLinks.map((link) => (
+                      <p key={link.href} className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
+                        {link.prefix ? `${link.prefix} ` : ''}
+                        <a
+                          href={link.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(link.href);
+                          }}
+                          className="font-semibold text-[#0F4C4C] hover:text-[#0A3737] underline underline-offset-4 transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                        .
+                      </p>
+                    ))}
+                  </div>
                 )}
               </section>
             ))}

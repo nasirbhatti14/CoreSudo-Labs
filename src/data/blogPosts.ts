@@ -1,16 +1,26 @@
 export interface BlogSubsection {
   heading: string;
   body: string;
+  code?: string;
+}
+
+export interface BlogSectionLink {
+  label: string;
+  href: string;
+  prefix?: string;
 }
 
 export interface BlogSection {
   id: string;
   heading: string;
   paragraphs?: string[];
+  code?: string;
   bullets?: string[];
+  orderedList?: string[];
   templateQuote?: string;
   closingParagraph?: string;
   subsections?: BlogSubsection[];
+  inlineLinks?: BlogSectionLink[];
 }
 
 export interface BlogFaq {
@@ -35,11 +45,929 @@ export interface BlogPost {
   ctaTitle: string;
   ctaDescription: string;
   ctaButtonLabel: string;
+  ctaHref?: string;
+  serviceLink?: { href: string; label: string };
+  relatedSlugs?: string[];
   author: string;
   authorBio: string;
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'how-to-build-a-portfolio-website-for-developers',
+    metaTitle: 'How to Build a Developer Portfolio Website (Student Guide)',
+    metaDescription:
+      'Learn how to build a developer portfolio website that gets noticed: what to include, how to present projects, and how to deploy it for free.',
+    title: 'How to Build a Developer Portfolio Website That Gets You Noticed',
+    category: 'Web Development',
+    dateDisplay: 'December 24, 2026',
+    dateIso: '2026-12-24',
+    readTime: '7 min read',
+    excerpt:
+      'A practical student guide to building a developer portfolio website: what to include, how to write project case studies, choose a stack, and deploy for free.',
+    intro:
+      'A resume tells people what you claim you can do. A portfolio website shows them. For students and beginners with little work experience, a portfolio is often the strongest way to prove your skills to recruiters, clients, and internship teams. The good news is that you do not need to be a designer, and you do not need to spend money. This guide explains what to include, how to present your projects, and how to put your site online.',
+    keyTakeaways: [
+      'Showcase 3 to 5 finished, diverse projects with short case studies rather than listing dozens of incomplete repos.',
+      'Keep the layout clean, mobile-friendly, and fast with one or two fonts and compressed images.',
+      'Deploy for free using Netlify, Vercel, or GitHub Pages directly from your GitHub repository.',
+      'Add clear titles, meta descriptions, and links from GitHub, LinkedIn, and your resume so recruiters can find you.',
+    ],
+    sections: [
+      {
+        id: 'why-every-developer-needs-a-portfolio',
+        heading: 'Why Every Developer Needs a Portfolio',
+        paragraphs: [
+          'A portfolio gives you a place that you fully control. Recruiters can see your best work in one minute, clients can judge your quality before contacting you, and your name becomes searchable on Google. It also forces you to finish and polish your projects, which is a skill in itself. Even a simple one-page site is better than having no site at all.',
+        ],
+      },
+      {
+        id: 'what-to-include-in-your-portfolio',
+        heading: 'What to Include in Your Portfolio',
+        subsections: [
+          {
+            heading: 'A clear introduction',
+            body: 'Write two or three lines about who you are, what you build, and what you are looking for. For example: "I am a software engineering student focused on Python and backend development, and I build web apps and machine learning projects."',
+          },
+          {
+            heading: 'Your best projects',
+            body: 'Show three to five projects, not twenty. Choose the ones that show different skills, such as a web app, an API, and a data or machine learning project.',
+          },
+          {
+            heading: 'Skills and tools',
+            body: 'List the languages, frameworks, and tools you actually use. Group them (Languages, Backend, Databases, Tools) so they are easy to scan.',
+          },
+          {
+            heading: 'Contact details and links',
+            body: 'Add your email, LinkedIn, and GitHub. Make it easy for someone to reach you in one click.',
+          },
+          {
+            heading: 'A short About section',
+            body: 'A few honest sentences about your background, education, and interests build trust more than long, fancy descriptions.',
+          },
+        ],
+      },
+      {
+        id: 'how-to-present-each-project',
+        heading: 'How to Present Each Project',
+        paragraphs: [
+          'Many students only write a title and a link. Instead, give every project a short case study:',
+        ],
+        bullets: [
+          'The problem: what was the project meant to solve?',
+          'Your solution: what did you build, and which tools did you use?',
+          'Key features: three to five bullet points.',
+          'Challenges: one thing that was difficult and how you solved it.',
+          'Links: live demo, GitHub repository, and screenshots.',
+        ],
+        closingParagraph:
+          'A project with screenshots and a clear explanation is far more convincing than a bare GitHub link.',
+      },
+      {
+        id: 'design-tips-for-beginners',
+        heading: 'Design Tips for Beginners',
+        bullets: [
+          'Keep the layout simple and clean, with plenty of white space.',
+          'Use one or two fonts and a small color palette.',
+          'Make sure the site works well on mobile, because many recruiters open links on their phones.',
+          'Keep the loading speed fast by compressing images.',
+          'Add a dark and light mode only if you can do it cleanly.',
+        ],
+        closingParagraph: 'Simple and fast always beats flashy and slow.',
+      },
+      {
+        id: 'choose-your-tech-stack',
+        heading: 'Choose Your Tech Stack',
+        paragraphs: [
+          'You can build a portfolio with plain HTML, CSS, and JavaScript, or with a framework like React. If you are a beginner, plain HTML and CSS is perfectly fine and loads very quickly. If you want to show frontend skills, choose React or a static site generator. The best choice is the one you can finish and maintain.',
+        ],
+      },
+      {
+        id: 'deploy-your-portfolio-for-free',
+        heading: 'Deploy Your Portfolio for Free',
+        paragraphs: [
+          'Free hosting platforms such as Netlify, Vercel, and GitHub Pages let you publish a static site in minutes. Connect your GitHub repository, and every update you push goes live automatically. Later, you can connect a custom domain so your site has a professional address.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'New to pushing code?',
+            label: 'Read our Git and GitHub guide for beginners',
+            href: '/blog/git-and-github-for-beginners',
+          },
+        ],
+      },
+      {
+        id: 'make-your-portfolio-easy-to-find-on-google',
+        heading: 'Make Your Portfolio Easy to Find on Google',
+        bullets: [
+          'Use a clear title for every page, such as "Your Name - Python Developer".',
+          'Write a short meta description.',
+          'Add your site link to your GitHub profile, LinkedIn, and resume.',
+          'Submit your site to Google Search Console and add a sitemap.',
+          'Keep your name consistent across all platforms.',
+        ],
+      },
+      {
+        id: 'common-mistakes-to-avoid',
+        heading: 'Common Mistakes to Avoid',
+        bullets: [
+          'Showing unfinished or broken projects.',
+          'Listing skills you cannot explain in an interview.',
+          'Using huge images that slow down the site.',
+          'Forgetting to add contact details.',
+          'Never updating the site after you learn something new.',
+        ],
+      },
+      {
+        id: 'final-advice',
+        heading: 'Final Advice',
+        paragraphs: [
+          'Start small and improve over time. Launch a simple version this week, then add one project or improvement every few weeks. If you want real projects to put in your portfolio, take a look at the internship programs at CoreSudo Labs.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Next step:',
+            label: 'How to Get a Remote Internship as a Student',
+            href: '/blog/how-to-get-a-remote-internship-as-a-student',
+          },
+          {
+            prefix: 'Need projects built for your business?',
+            label: 'Explore our Web Development services',
+            href: '/services#web-development',
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How many projects should a beginner portfolio have?',
+        answer: 'Three to five solid projects are enough. Quality matters more than quantity.',
+      },
+      {
+        question: 'Do I need a custom domain?',
+        answer:
+          'It is not required, but a custom domain looks more professional and is easier to remember.',
+      },
+      {
+        question: 'Should I include course certificates?',
+        answer: 'You can add a small section, but projects carry more weight than certificates.',
+      },
+    ],
+    ctaTitle: 'Build Real Web Projects for Your Portfolio',
+    ctaDescription:
+      'Join CoreSudo Labs’ remote Web Development internship track to build responsive, portfolio-ready projects with mentor feedback and a verified certificate.',
+    ctaButtonLabel: 'Explore Web Development Internship',
+    ctaHref: '/internships/web-development',
+    serviceLink: {
+      href: '/services#web-development',
+      label: 'Web Development services',
+    },
+    relatedSlugs: [
+      'how-to-get-a-remote-internship-as-a-student',
+      'git-and-github-for-beginners',
+    ],
+    author: 'Nasir Iqbal',
+    authorBio:
+      'Written by Nasir Iqbal, Founder of CoreSudo Labs. Software Engineering student and Python/backend developer.',
+  },
+  {
+    slug: 'git-and-github-for-beginners',
+    metaTitle: 'Git and GitHub for Beginners: A Complete Step-by-Step Guide',
+    metaDescription:
+      'Learn Git and GitHub from scratch: key commands, branching, pull requests, and how to build a strong GitHub profile for internships.',
+    title: 'Git and GitHub for Beginners: A Complete Guide',
+    category: 'Developer Tools',
+    dateDisplay: 'December 24, 2026',
+    dateIso: '2026-12-24',
+    readTime: '7 min read',
+    excerpt:
+      'Learn version control from scratch: setting up Git, essential daily commands, branching, pull requests, merge conflicts, .gitignore, and building a standout GitHub profile.',
+    intro:
+      'Every professional developer uses version control, and Git is the most popular tool for it. GitHub is the website where developers store and share their Git projects. If you want an internship or a job in software, you need to know both. This guide explains the basics in simple language, with the commands you will use every day.',
+    keyTakeaways: [
+      'Git tracks changes locally on your computer; GitHub hosts repositories online for backup, collaboration, and visibility.',
+      'Master core daily commands—init, status, add, commit, push, pull, clone, log, diff, and restore.',
+      'Use branches and pull requests to keep your main branch stable and simulate real team workflows.',
+      'Protect secrets with .gitignore and write clear READMEs so recruiters immediately understand your projects.',
+    ],
+    sections: [
+      {
+        id: 'what-is-git',
+        heading: 'What Is Git?',
+        paragraphs: [
+          "Git is a version control system. It tracks every change you make to your code, so you can go back to an earlier version if something breaks. It also allows many people to work on the same project without overwriting each other's work. Git runs on your computer and does not need the internet.",
+        ],
+      },
+      {
+        id: 'what-is-github',
+        heading: 'What Is GitHub?',
+        paragraphs: [
+          "GitHub is an online platform that hosts Git repositories. A repository (or repo) is a project folder tracked by Git. GitHub lets you back up your code, share it, collaborate with others, and show your work publicly. Recruiters often visit a candidate's GitHub profile before reading the resume.",
+        ],
+      },
+      {
+        id: 'install-and-set-up-git',
+        heading: 'Install and Set Up Git',
+        paragraphs: [
+          'Download Git from the official website and install it. Then set your name and email, which will be attached to every commit:',
+        ],
+        code: 'git config --global user.name "Your Name"\ngit config --global user.email "you@example.com"',
+        closingParagraph: 'Create a free GitHub account using the same email.',
+      },
+      {
+        id: 'your-first-repository',
+        heading: 'Your First Repository',
+        subsections: [
+          {
+            heading: 'Start a repository',
+            body: 'Go to your project folder and run:',
+            code: 'git init',
+          },
+          {
+            heading: 'Check the status',
+            body: 'Run git status to see which files changed.',
+          },
+          {
+            heading: 'Stage and commit',
+            body: 'A commit is a saved snapshot of your project. Write short, clear commit messages that describe what changed.',
+            code: 'git add .\ngit commit -m "Add first version of the project"',
+          },
+          {
+            heading: 'Connect to GitHub and push',
+            body: 'Create an empty repository on GitHub, then run the commands below. Your code is now online.',
+            code: 'git remote add origin https://github.com/your-username/your-repo.git\ngit branch -M main\ngit push -u origin main',
+          },
+        ],
+      },
+      {
+        id: 'essential-git-commands',
+        heading: 'Essential Git Commands',
+        bullets: [
+          'git clone: copy a repository from GitHub to your computer.',
+          'git pull: download the latest changes.',
+          'git push: upload your commits.',
+          'git log: see the history of commits.',
+          'git diff: see exactly what changed.',
+          'git restore: undo changes in a file.',
+        ],
+      },
+      {
+        id: 'understanding-branches',
+        heading: 'Understanding Branches',
+        paragraphs: [
+          'A branch is a separate line of development. You create a branch to work on a new feature without touching the main code. When you are done, you merge it back.',
+        ],
+        code: 'git checkout -b feature-login',
+        closingParagraph:
+          'After finishing your work, switch back to main and run git merge feature-login. Using branches keeps your main branch stable and is how teams work in real companies.',
+      },
+      {
+        id: 'pull-requests-and-collaboration',
+        heading: 'Pull Requests and Collaboration',
+        paragraphs: [
+          'On GitHub, a pull request (PR) is a request to merge your branch into another branch. Teammates can review your code, leave comments, and approve it. Practicing pull requests, even on your own projects, prepares you for team work and internships.',
+        ],
+      },
+      {
+        id: 'resolving-merge-conflicts',
+        heading: 'Resolving Merge Conflicts',
+        paragraphs: [
+          'A conflict happens when two people change the same lines of a file. Git marks the conflicting parts, and you choose which version to keep, then commit the result. Conflicts look scary at first, but they are normal. Read the markers carefully and test your code after resolving them.',
+        ],
+      },
+      {
+        id: 'use-gitignore',
+        heading: 'Use .gitignore',
+        paragraphs: [
+          'Some files should never be uploaded, such as passwords, API keys, virtual environments, and large data files. List them in a file named .gitignore. Never push secret keys to a public repository.',
+        ],
+      },
+      {
+        id: 'build-a-strong-github-profile',
+        heading: 'Build a Strong GitHub Profile',
+        bullets: [
+          'Add a profile README that introduces you in a few lines.',
+          'Pin your best three to six repositories.',
+          'Write a clear README for each project with a description, features, screenshots, tech stack, and setup steps.',
+          'Commit regularly so your activity graph shows consistency.',
+          'Use meaningful names for repositories and commits.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Learning Python too?',
+            label: 'Follow our Python Developer Roadmap for Beginners',
+            href: '/blog/python-developer-roadmap-for-beginners',
+          },
+        ],
+      },
+      {
+        id: 'common-mistakes-beginners-make',
+        heading: 'Common Mistakes Beginners Make',
+        bullets: [
+          'Committing everything in one giant commit.',
+          'Writing messages like "update" or "fix" with no detail.',
+          'Uploading passwords or API keys.',
+          'Having projects with no README.',
+          'Being afraid to use branches.',
+        ],
+      },
+      {
+        id: 'final-advice',
+        heading: 'Final Advice',
+        paragraphs: [
+          'Practice Git daily, even on small projects. Within a few weeks the commands will feel natural. If you want guided practice on real team-style projects, explore the internship tracks at CoreSudo Labs.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Pair Git with a great site:',
+            label: 'How to Build a Developer Portfolio Website',
+            href: '/blog/how-to-build-a-portfolio-website-for-developers',
+          },
+          {
+            prefix: 'Applying soon?',
+            label: 'How to Get a Remote Internship as a Student',
+            href: '/blog/how-to-get-a-remote-internship-as-a-student',
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is Git the same as GitHub?',
+        answer:
+          'No. Git is the tool that tracks changes on your computer. GitHub is a website that hosts Git repositories online.',
+      },
+      {
+        question: 'How long does it take to learn Git?',
+        answer:
+          'Most beginners learn the basics in a few days and become comfortable with branches and pull requests within a few weeks.',
+      },
+      {
+        question: 'Is GitHub free?',
+        answer: 'Yes, GitHub offers free public and private repositories for individuals.',
+      },
+    ],
+    ctaTitle: 'Practice Team-Style Git Workflows on Real Projects',
+    ctaDescription:
+      'Apply for CoreSudo Labs’ remote internship tracks to build real projects, submit clean repositories, receive mentor reviews, and earn a verified certificate.',
+    ctaButtonLabel: 'Explore Internship Tracks',
+    ctaHref: '/internships',
+    serviceLink: {
+      href: '/services',
+      label: 'software development services',
+    },
+    relatedSlugs: [
+      'how-to-build-a-portfolio-website-for-developers',
+      'python-developer-roadmap-for-beginners',
+    ],
+    author: 'Nasir Iqbal',
+    authorBio:
+      'Written by Nasir Iqbal, Founder of CoreSudo Labs. Software Engineering student and Python/backend developer.',
+  },
+  {
+    slug: 'fastapi-vs-django-which-should-you-learn',
+    metaTitle: 'FastAPI vs Django: Which Python Framework Should You Learn?',
+    metaDescription:
+      'Compare FastAPI and Django for beginners: speed, learning curve, features, use cases, and how to choose the right Python backend framework.',
+    title: 'FastAPI vs Django: Which Python Framework Should You Learn?',
+    category: 'Python & Backend',
+    dateDisplay: 'December 24, 2026',
+    dateIso: '2026-12-24',
+    readTime: '7 min read',
+    excerpt:
+      'A straightforward comparison of FastAPI and Django for beginners covering learning curve, performance, built-in features, project ideas, and career demand.',
+    intro:
+      'If you are learning Python for backend development, you will quickly meet two popular names: Django and FastAPI. Both are excellent, but they are designed for different needs. Choosing the wrong one can slow you down, while the right one helps you build projects faster. This guide compares them in simple terms so you can decide with confidence.',
+    keyTakeaways: [
+      'Django is "batteries included" with an admin panel, ORM, authentication, and templating built in.',
+      'FastAPI is lightweight and async-first, offering automatic validation and Swagger docs for APIs and ML models.',
+      'Pick Django for complete web apps quickly; pick FastAPI for REST APIs, microservices, and AI backends.',
+      'Core backend skills—routing, databases, authentication, and deployment—transfer smoothly between both frameworks.',
+    ],
+    sections: [
+      {
+        id: 'what-is-django',
+        heading: 'What Is Django?',
+        paragraphs: [
+          'Django is a full-featured web framework, often described as "batteries included". It comes with an admin panel, an ORM for databases, user authentication, form handling, and a templating system. It follows a clear project structure, which helps teams stay organized. Django is a strong choice for complete web applications such as content sites, e-commerce platforms, and management systems.',
+        ],
+      },
+      {
+        id: 'what-is-fastapi',
+        heading: 'What Is FastAPI?',
+        paragraphs: [
+          'FastAPI is a modern framework focused on building APIs. It is lightweight, very fast, and uses Python type hints to validate data automatically. It also generates interactive API documentation (Swagger UI) without extra work. FastAPI is popular for REST APIs, microservices, and serving machine learning models.',
+        ],
+      },
+      {
+        id: 'learning-curve',
+        heading: 'Learning Curve',
+        paragraphs: [
+          'Django has more built-in concepts to learn at the start, such as apps, models, views, templates, migrations, and settings. Once you understand them, development is smooth. FastAPI is simpler to start with: you can create a working API in a few lines of code. However, you must choose and connect extra tools yourself, like the database layer and authentication.',
+        ],
+      },
+      {
+        id: 'performance',
+        heading: 'Performance',
+        paragraphs: [
+          'FastAPI is built on asynchronous programming and is generally faster for API workloads that handle many requests at the same time. Django is fast enough for most websites, and performance rarely matters for a beginner project. In real projects, good database design and caching matter more than the framework choice.',
+        ],
+      },
+      {
+        id: 'built-in-features',
+        heading: 'Built-in Features',
+        subsections: [
+          {
+            heading: 'Django',
+            body: 'Admin panel, authentication, ORM, migrations, security protections, and templating are included out of the box.',
+          },
+          {
+            heading: 'FastAPI',
+            body: 'Automatic data validation, auto-generated docs, and dependency injection are included. For databases you typically use SQLAlchemy or SQLModel, and for authentication you add libraries such as OAuth2 or JWT tools.',
+          },
+        ],
+      },
+      {
+        id: 'which-is-better-for-which-project',
+        heading: 'Which Is Better for Which Project?',
+        paragraphs: ['Choose Django when you need:'],
+        bullets: [
+          'A complete website with an admin panel.',
+          'User accounts, roles, and content management.',
+          'Fast development of a standard web application.',
+        ],
+        subsections: [
+          {
+            heading: 'Choose FastAPI when you need',
+            body: 'A clean REST API for a frontend or mobile app, a service to deploy a machine learning model, or high performance with automatic interactive documentation.',
+          },
+        ],
+      },
+      {
+        id: 'jobs-and-career-perspective',
+        heading: 'Jobs and Career Perspective',
+        paragraphs: [
+          'Both are in demand. Django has been around longer and appears in many existing company codebases. FastAPI is growing quickly in startups and AI-related projects. Learning either one teaches you core backend ideas, such as routing, databases, authentication, and deployment, which transfer easily to the other.',
+        ],
+      },
+      {
+        id: 'a-simple-learning-path',
+        heading: 'A Simple Learning Path',
+        orderedList: [
+          'Learn Python fundamentals, OOP, and basic SQL.',
+          'Pick one framework and build two or three projects with it.',
+          'Learn authentication, database relationships, and error handling.',
+          'Deploy a project online.',
+          'Learn the second framework later, which becomes much easier.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Starting from scratch?',
+            label: 'Follow our Python Developer Roadmap for Beginners',
+            href: '/blog/python-developer-roadmap-for-beginners',
+          },
+        ],
+      },
+      {
+        id: 'project-ideas',
+        heading: 'Project Ideas',
+        bullets: [
+          'A student or expense tracker API with login.',
+          'A blog platform with an admin panel.',
+          'A POS or inventory backend with products, invoices, and reports.',
+          'An API that serves a trained machine learning model.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Serving an ML model?',
+            label: 'See our AI and Machine Learning Roadmap',
+            href: '/blog/ai-machine-learning-roadmap-for-beginners',
+          },
+        ],
+      },
+      {
+        id: 'final-advice',
+        heading: 'Final Advice',
+        paragraphs: [
+          'Do not spend weeks deciding. If you want to build APIs and work with AI, start with FastAPI. If you want to build full websites quickly, start with Django. Whichever you choose, finish real projects. For guided backend practice, see the Python Development internship track at CoreSudo Labs.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Need a custom API or backend?',
+            label: 'View our Python and Backend Development services',
+            href: '/services#python-backend',
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is FastAPI replacing Django?',
+        answer: 'No. They solve different problems, and many companies use both.',
+      },
+      {
+        question: 'Can a beginner start with FastAPI?',
+        answer:
+          'Yes, as long as you know Python basics and are willing to learn extra tools for databases and authentication.',
+      },
+      {
+        question: 'Which one is easier to deploy?',
+        answer:
+          'Both can be deployed on common platforms. The process is similar, so choose based on your project needs.',
+      },
+    ],
+    ctaTitle: 'Build Production-Style Python Backends',
+    ctaDescription:
+      'Join CoreSudo Labs’ remote Python Development internship track to practice APIs, backend fundamentals, databases, and portfolio-ready projects with mentorship.',
+    ctaButtonLabel: 'Explore Python Internship',
+    ctaHref: '/internships/python-development',
+    serviceLink: {
+      href: '/services#python-backend',
+      label: 'Python and Backend Development services',
+    },
+    relatedSlugs: [
+      'python-developer-roadmap-for-beginners',
+      'git-and-github-for-beginners',
+    ],
+    author: 'Nasir Iqbal',
+    authorBio:
+      'Written by Nasir Iqbal, Founder of CoreSudo Labs. Software Engineering student and Python/backend developer.',
+  },
+  {
+    slug: 'how-to-start-freelancing-as-a-student',
+    metaTitle: 'How to Start Freelancing as a Student: Fiverr and Upwork Guide',
+    metaDescription:
+      'A practical guide for students to start freelancing: choose a skill, build samples, create a strong profile, win first clients, and avoid common mistakes.',
+    title: 'How to Start Freelancing as a Student (Fiverr and Upwork Guide)',
+    category: 'Career Guide',
+    dateDisplay: 'December 24, 2026',
+    dateIso: '2026-12-24',
+    readTime: '7 min read',
+    excerpt:
+      'A step-by-step student guide to starting on Fiverr and Upwork: picking a focused service, preparing sample work, writing winning proposals, and delivering professionally.',
+    intro:
+      'Freelancing lets students earn money, gain real experience, and build a portfolio before graduating. But many beginners join Fiverr or Upwork, wait for weeks, and get no orders. The reason is usually a weak profile, unclear services, or no proof of skill. This guide explains a simple step-by-step approach to start freelancing and win your first client.',
+    keyTakeaways: [
+      'Offer one specific, clear service—such as Python automation scripts or billing apps—instead of generic programming.',
+      'Build 2 to 3 sample projects with screenshots and short demo videos before launching your profile.',
+      'Write short, tailored Upwork proposals and clean Fiverr gigs that focus on the client’s problem.',
+      'Reply promptly, confirm scope in writing, and stay strictly inside platform safety rules.',
+    ],
+    sections: [
+      {
+        id: 'is-freelancing-right-for-you',
+        heading: 'Is Freelancing Right for You?',
+        paragraphs: [
+          'Freelancing needs discipline, communication, and patience. You manage your own time, talk to clients directly, and deliver on deadlines. The first orders are the hardest, but they become easier once you have reviews. Start part-time alongside your studies, and treat it as a skill you are building, not a quick way to make money.',
+        ],
+      },
+      {
+        id: 'step-1-choose-a-skill',
+        heading: 'Step 1: Choose a Skill That Clients Pay For',
+        paragraphs: [
+          'Pick one skill and one clear service. Examples for developers include Python automation scripts, web scraping, simple websites, desktop applications, data cleaning and analysis, and bug fixing. A narrow, clear offer such as "I will build a Python billing app" works better than "I will do any programming work".',
+        ],
+      },
+      {
+        id: 'step-2-build-proof-of-skill',
+        heading: 'Step 2: Build Proof of Skill',
+        paragraphs: [
+          'Before creating a profile, prepare two or three sample projects that match your service. Take screenshots, record a short demo video, and write a short description. Clients cannot see your skills, so they trust what they can see.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Want a place to showcase your samples?',
+            label: 'How to Build a Developer Portfolio Website',
+            href: '/blog/how-to-build-a-portfolio-website-for-developers',
+          },
+        ],
+      },
+      {
+        id: 'step-3-create-a-professional-profile',
+        heading: 'Step 3: Create a Professional Profile',
+        subsections: [
+          {
+            heading: 'Profile photo and name',
+            body: 'Use a clear, friendly photo and your real name.',
+          },
+          {
+            heading: 'Title and bio',
+            body: 'Write a title that says exactly what you do, for example "Python Developer | Automation and Desktop Apps". In the bio, explain who you help, what you deliver, and why they can trust you.',
+          },
+          {
+            heading: 'Skills and portfolio',
+            body: 'Add relevant skills and upload your samples with clear descriptions.',
+          },
+        ],
+      },
+      {
+        id: 'step-4-create-clear-services-fiverr',
+        heading: 'Step 4: Create Clear Services (Fiverr Gigs)',
+        paragraphs: [
+          'For Fiverr, create a gig with a clear title, a short description, three packages (basic, standard, premium), and a few FAQs. Add attractive gig images and a short video if possible. Use keywords that buyers search for, but keep the text natural.',
+        ],
+      },
+      {
+        id: 'step-5-send-smart-proposals-upwork',
+        heading: 'Step 5: Send Smart Proposals (Upwork)',
+        paragraphs: [
+          'On Upwork, you win jobs by sending proposals. Read the job post carefully and write a short, personal message:',
+        ],
+        bullets: [
+          'Show that you understood the problem.',
+          'Mention a relevant sample project.',
+          'Explain your plan in two or three steps.',
+          'Ask one smart question.',
+        ],
+        closingParagraph:
+          'Avoid copy-pasted templates, because clients notice them immediately.',
+      },
+      {
+        id: 'step-6-win-your-first-client',
+        heading: 'Step 6: Win Your First Client',
+        paragraphs: [
+          'New profiles have no reviews, so you may need to start with small jobs. Offer fair, entry-level pricing for your first few orders, deliver excellent work, and ask politely for a review. Even three or four good reviews change how clients see you. Do not underprice forever. Raise your rates as your rating grows.',
+        ],
+      },
+      {
+        id: 'communication-and-delivery',
+        heading: 'Communication and Delivery',
+        bullets: [
+          'Reply quickly and politely.',
+          'Confirm the requirements in writing before starting.',
+          'Give honest deadlines and meet them.',
+          'Send progress updates for bigger projects.',
+          'Never promise what you cannot deliver.',
+        ],
+        closingParagraph: 'Good communication is the reason many clients return.',
+      },
+      {
+        id: 'common-mistakes-to-avoid',
+        heading: 'Common Mistakes to Avoid',
+        bullets: [
+          'Offering too many unrelated services.',
+          'Using copied descriptions or fake samples.',
+          'Taking work outside the platform in ways that break platform rules.',
+          'Ignoring client messages.',
+          'Giving up after the first few weeks without orders.',
+        ],
+      },
+      {
+        id: 'staying-safe',
+        heading: 'Staying Safe',
+        paragraphs: [
+          "Use the platform's payment system, read the terms, and be careful with anyone who asks for payment, personal documents, or work outside the platform before any agreement. Protect your account, and never share your login details.",
+        ],
+      },
+      {
+        id: 'final-advice',
+        heading: 'Final Advice',
+        paragraphs: [
+          'Start with one service, build solid samples, and keep improving your profile. Real project experience makes everything easier. If you want to practice on real projects before freelancing, check the internship programs and services at CoreSudo Labs.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Also read:',
+            label: 'How to Get a Remote Internship as a Student',
+            href: '/blog/how-to-get-a-remote-internship-as-a-student',
+          },
+          {
+            prefix: 'Explore our offerings:',
+            label: 'CoreSudo Labs Software Development Services',
+            href: '/services',
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do I need experience to start freelancing?',
+        answer:
+          'You need proof of skill, not formal experience. Personal projects and sample work are enough to begin.',
+      },
+      {
+        question: 'Which platform is better for beginners, Fiverr or Upwork?',
+        answer:
+          'Fiverr suits clear, packaged services, while Upwork suits custom jobs through proposals. Many freelancers use both.',
+      },
+      {
+        question: 'How long does it take to get the first order?',
+        answer:
+          'It varies. Some people get an order in a few weeks, others take a couple of months. A strong profile and consistent effort help.',
+      },
+    ],
+    ctaTitle: 'Gain Real Project Experience Before Freelancing',
+    ctaDescription:
+      'Build real deliverables with mentor feedback through CoreSudo Labs’ remote internship tracks—or explore our client software development services.',
+    ctaButtonLabel: 'Explore Internship Programs',
+    ctaHref: '/internships',
+    serviceLink: {
+      href: '/services',
+      label: 'software development services',
+    },
+    relatedSlugs: [
+      'how-to-get-a-remote-internship-as-a-student',
+      'how-to-build-a-portfolio-website-for-developers',
+    ],
+    author: 'Nasir Iqbal',
+    authorBio:
+      'Written by Nasir Iqbal, Founder of CoreSudo Labs. Software Engineering student and Python/backend developer.',
+  },
+  {
+    slug: 'used-car-price-prediction-machine-learning-project',
+    metaTitle: 'Used Car Price Prediction Project in Python (Step-by-Step ML Guide)',
+    metaDescription:
+      'Build a used car price prediction project with Python and machine learning: data cleaning, outliers, feature engineering, modeling, and deployment steps.',
+    title: 'Used Car Price Prediction with Machine Learning: A Step-by-Step Project',
+    category: 'AI & Machine Learning',
+    dateDisplay: 'December 24, 2026',
+    dateIso: '2026-12-24',
+    readTime: '8 min read',
+    excerpt:
+      'Walk through a complete end-to-end ML project in Python: data collection, exploration, cleaning, outlier handling, feature engineering, model comparison, evaluation, and deployment.',
+    intro:
+      'Predicting the price of a used car is one of the best beginner-to-intermediate machine learning projects. It uses real, messy data, teaches you the full workflow from cleaning to deployment, and results in something that people can understand and use. This guide walks through the complete process using Python, so you can build your own version and add it to your portfolio.',
+    keyTakeaways: [
+      'Careful data cleaning and outlier handling usually move model accuracy more than switching algorithms.',
+      'Engineer practical features like car age and mileage per year, and compare multiple models on the same split.',
+      'Report MAE, RMSE, and R-squared together—and consider training on log-transformed prices for skewed targets.',
+      'Save your pipeline with joblib or pickle and deploy a simple Streamlit or FastAPI demo for your portfolio.',
+    ],
+    sections: [
+      {
+        id: 'the-problem-and-the-goal',
+        heading: 'The Problem and the Goal',
+        paragraphs: [
+          'Used car prices depend on many factors, such as brand, model, year, mileage, engine size, fuel type, transmission, and city. Buyers and sellers often struggle to know a fair price. The goal of this project is to train a regression model that predicts the price of a car from its features.',
+        ],
+      },
+      {
+        id: 'step-1-get-the-data',
+        heading: 'Step 1: Get the Data',
+        paragraphs: [
+          "You can use a public dataset from Kaggle or collect your own data by scraping a car listing website. If you scrape, follow the website's terms and robots rules, collect only what you need, and respect rate limits. A dataset with a few thousand rows is a good size to start with.",
+        ],
+      },
+      {
+        id: 'step-2-explore-the-data',
+        heading: 'Step 2: Explore the Data',
+        paragraphs: [
+          'Load the data with pandas and check the basics: shape, column types, missing values, duplicates, and summary statistics. Use charts to see the distribution of price, the relationship between price and year, and how price differs across brands. Exploration helps you understand what cleaning is needed.',
+        ],
+      },
+      {
+        id: 'step-3-clean-the-data',
+        heading: 'Step 3: Clean the Data',
+        paragraphs: ['Real data is messy. Common tasks include:'],
+        bullets: [
+          'Converting text columns like "45,000 km" or "2.5 million" into numbers.',
+          'Fixing inconsistent spellings of brands, cities, and fuel types.',
+          'Removing duplicate listings.',
+          'Handling missing values by filling them sensibly or dropping rows that are too incomplete.',
+          'Fixing wrong data types.',
+        ],
+        closingParagraph:
+          'Document every cleaning decision, because it matters for the quality of the model.',
+      },
+      {
+        id: 'step-4-handle-outliers',
+        heading: 'Step 4: Handle Outliers',
+        paragraphs: [
+          'Some listings have unrealistic prices or mileage, such as a very new car at a very low price. Use box plots and the IQR method to find outliers, then decide whether they are errors or real rare cases. Removing clear errors usually improves model performance, but do not remove too much real data.',
+        ],
+      },
+      {
+        id: 'step-5-feature-engineering',
+        heading: 'Step 5: Feature Engineering',
+        paragraphs: ['Create features that help the model:'],
+        bullets: [
+          'Car age = current year minus model year.',
+          'Mileage per year.',
+          'Grouped categories for rare brands or cities.',
+          'Encoded categorical columns using one-hot or target encoding.',
+        ],
+        closingParagraph:
+          'Scale numeric features when needed, especially for models that are sensitive to scale.',
+      },
+      {
+        id: 'step-6-split-the-data',
+        heading: 'Step 6: Split the Data',
+        paragraphs: [
+          'Split into training and test sets, for example 80/20, so you can evaluate the model on data it has not seen. Use a fixed random seed so your results are reproducible. Consider cross-validation for more reliable evaluation.',
+        ],
+      },
+      {
+        id: 'step-7-train-and-compare-models',
+        heading: 'Step 7: Train and Compare Models',
+        paragraphs: [
+          'Start with a simple baseline such as linear regression. Then try random forest, gradient boosting (such as XGBoost or LightGBM), and other regressors. Compare them using the same data split and the same metrics.',
+        ],
+      },
+      {
+        id: 'step-8-evaluate-the-model',
+        heading: 'Step 8: Evaluate the Model',
+        paragraphs: ['Use regression metrics:'],
+        bullets: [
+          'MAE (mean absolute error): the average error in price units, easy to explain.',
+          'RMSE: penalizes large errors more.',
+          'R-squared: how much of the variation the model explains.',
+        ],
+        closingParagraph:
+          'Because prices are skewed, it often helps to train on the log of the price and convert predictions back. Always check where the model makes the biggest errors, for example very expensive or rare cars.',
+      },
+      {
+        id: 'step-9-improve-the-model',
+        heading: 'Step 9: Improve the Model',
+        paragraphs: [
+          'Tune hyperparameters with grid search or random search, add useful features, and re-check your outlier handling. Be careful of overfitting: if the model does very well on training data and poorly on test data, simplify it or add regularization.',
+        ],
+      },
+      {
+        id: 'step-10-deploy-the-model',
+        heading: 'Step 10: Deploy the Model',
+        paragraphs: [
+          'Save the trained pipeline with joblib or pickle. Build a simple interface with Streamlit or a FastAPI service where a user enters car details and receives an estimated price. Deploy it on a free or low-cost platform so anyone can try it. A working demo is much more impressive than a notebook alone.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'Choosing an API framework?',
+            label: 'FastAPI vs Django: Which Should You Learn?',
+            href: '/blog/fastapi-vs-django-which-should-you-learn',
+          },
+        ],
+      },
+      {
+        id: 'how-to-present-this-project',
+        heading: 'How to Present This Project in Your Portfolio',
+        paragraphs: [
+          'Include a clear README with the problem, dataset description, cleaning steps, models compared, final metrics, and screenshots of the app. Add a link to the live demo and the notebook. Explain what you would improve next, which shows maturity.',
+        ],
+      },
+      {
+        id: 'common-mistakes-to-avoid',
+        heading: 'Common Mistakes to Avoid',
+        bullets: [
+          'Training and testing on the same data.',
+          'Leaving data leakage, such as using features that would not be known at prediction time.',
+          'Ignoring outliers and wrong values.',
+          'Reporting only R-squared without explaining errors in real price units.',
+          'Never deploying the model.',
+        ],
+      },
+      {
+        id: 'final-advice',
+        heading: 'Final Advice',
+        paragraphs: [
+          'Take your time with data cleaning, because it often decides the final quality more than the algorithm. If you want mentor guidance on projects like this, explore the AI and Machine Learning internship track at CoreSudo Labs.',
+        ],
+        inlineLinks: [
+          {
+            prefix: 'New to ML fundamentals?',
+            label: 'Follow our AI and Machine Learning Roadmap for Beginners',
+            href: '/blog/ai-machine-learning-roadmap-for-beginners',
+          },
+          {
+            prefix: 'Need an ML solution built?',
+            label: 'Explore our AI and Machine Learning services',
+            href: '/services#ai-machine-learning',
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which algorithm is best for used car price prediction?',
+        answer:
+          'Tree-based models such as random forest and gradient boosting usually perform well, but always compare several models on your own data.',
+      },
+      {
+        question: 'How much data do I need?',
+        answer:
+          'A few thousand rows is enough for a learning project. More data generally improves results.',
+      },
+      {
+        question: 'Is scraping data allowed?',
+        answer:
+          "It depends on the website's terms and rules. Check them first, collect responsibly, or use a public dataset instead.",
+      },
+    ],
+    ctaTitle: 'Build & Deploy Real Machine Learning Projects',
+    ctaDescription:
+      'Apply for CoreSudo Labs’ remote AI / Machine Learning internship track to clean real datasets, train and evaluate models, and earn a verified certificate.',
+    ctaButtonLabel: 'Explore AI/ML Internship',
+    ctaHref: '/internships/ai-machine-learning',
+    serviceLink: {
+      href: '/services#ai-machine-learning',
+      label: 'AI and Machine Learning services',
+    },
+    relatedSlugs: [
+      'ai-machine-learning-roadmap-for-beginners',
+      'fastapi-vs-django-which-should-you-learn',
+    ],
+    author: 'Nasir Iqbal',
+    authorBio:
+      'Written by Nasir Iqbal, Founder of CoreSudo Labs. Software Engineering student and Python/backend developer.',
+  },
   {
     slug: 'python-developer-roadmap-for-beginners',
     metaTitle: 'Python Developer Roadmap for Beginners (2026 Step-by-Step Guide)',

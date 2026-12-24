@@ -74,9 +74,39 @@
   </url>
   <url>
     <loc>https://coresudolabs.dev/blog</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://coresudolabs.dev/blog/how-to-build-a-portfolio-website-for-developers</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://coresudolabs.dev/blog/git-and-github-for-beginners</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://coresudolabs.dev/blog/fastapi-vs-django-which-should-you-learn</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://coresudolabs.dev/blog/how-to-start-freelancing-as-a-student</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://coresudolabs.dev/blog/used-car-price-prediction-machine-learning-project</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://coresudolabs.dev/blog/python-developer-roadmap-for-beginners</loc>
