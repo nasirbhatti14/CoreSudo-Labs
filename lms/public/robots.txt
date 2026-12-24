@@ -1,11 +1,4 @@
 User-agent: *
-Allow: /login
-Allow: /assets/
-Allow: /sitemap.xml
-Disallow: /admin
-Disallow: /dashboard
-Disallow: /tasks
-Disallow: /certificate
-Disallow: /change-password
+Allow: /
 
 Sitemap: https://lms.coresudolabs.dev/sitemap.xml
