@@ -1,0 +1,547 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all unmatched reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Primitive Helpers
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 128 &&
+             id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 160 &&
+             email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function optionalStringField(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidCvMimeType(mimeType) {
+      return mimeType in [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      ];
+    }
+
+    // Verified Bootstrapped Admin check: email MUST be verified
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'coresudolabs@gmail.com';
+    }
+
+    function hasLmsUserDoc() {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function lmsUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))) ||
+             (hasLmsUserDoc() &&
+              lmsUserData().status == 'active' &&
+              lmsUserData().role == 'admin');
+    }
+
+    function isActiveIntern() {
+      return hasLmsUserDoc() &&
+             lmsUserData().status == 'active' &&
+             lmsUserData().role == 'intern';
+    }
+
+    function internTrack() {
+      return lmsUserData().track;
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (Called on BOTH create and update)
+    // ------------------------------------------------------------------
+    function isValidInternshipTrack(track) {
+      return track in [
+        'Python Development',
+        'AI / Machine Learning',
+        'Web Development',
+        'Data Analysis',
+        'UI/UX Design',
+        'Cybersecurity Basics'
+      ];
+    }
+
+    function isValidInternshipStatus(status) {
+      return status in ['new', 'reviewing', 'shortlisted', 'accepted', 'rejected'];
+    }
+
+    function isValidInternshipApplication(data) {
+      return data.keys().hasAll([
+        'fullName',
+        'email',
+        'phone',
+        'university',
+        'track',
+        'message',
+        'cvFileName',
+        'cvFileSize',
+        'cvMimeType',
+        'hasCvFile',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fullName',
+        'email',
+        'phone',
+        'university',
+        'track',
+        'message',
+        'cvFileName',
+        'cvFileSize',
+        'cvMimeType',
+        'hasCvFile',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+      isValidEmail(data.email) &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 40 &&
+      data.university is string && data.university.size() >= 2 && data.university.size() <= 160 &&
+      isValidInternshipTrack(data.track) &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+      data.cvFileName is string && data.cvFileName.size() >= 1 && data.cvFileName.size() <= 255 &&
+      data.cvFileSize is int && data.cvFileSize >= 1 && data.cvFileSize <= 5242880 &&
+      isValidCvMimeType(data.cvMimeType) &&
+      data.hasCvFile is bool &&
+      isValidInternshipStatus(data.status) &&
+      data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInternshipCvFile(data) {
+      return data.keys().hasAll(['fileName', 'mimeType', 'size', 'dataUrl', 'createdAt']) &&
+             data.keys().hasOnly(['fileName', 'mimeType', 'size', 'dataUrl', 'createdAt']) &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255 &&
+             isValidCvMimeType(data.mimeType) &&
+             data.size is int && data.size >= 1 && data.size <= 665600 &&
+             data.dataUrl is string && data.dataUrl.size() >= 20 && data.dataUrl.size() <= 920000 &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidServiceStatus(status) {
+      return status in ['new', 'contacted', 'in_progress', 'closed'];
+    }
+
+    function isValidServiceInquiry(data) {
+      return data.keys().hasAll([
+        'name',
+        'email',
+        'message',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name',
+        'email',
+        'message',
+        'status',
+        'adminNotes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      isValidEmail(data.email) &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 3000 &&
+      isValidServiceStatus(data.status) &&
+      data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLmsUser(data) {
+      return data.keys().hasAll([
+        'fullName',
+        'email',
+        'role',
+        'track',
+        'internId',
+        'mustChangePassword',
+        'status',
+        'startDate',
+        'feePaid',
+        'completed',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fullName',
+        'email',
+        'phone',
+        'university',
+        'role',
+        'track',
+        'internId',
+        'mustChangePassword',
+        'status',
+        'startDate',
+        'feePaid',
+        'completed',
+        'certificateId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+      isValidEmail(data.email) &&
+      optionalStringField(data, 'phone', 40) &&
+      optionalStringField(data, 'university', 200) &&
+      data.role in ['admin', 'intern'] &&
+      data.track is string && data.track.size() >= 1 && data.track.size() <= 100 &&
+      data.internId is string && data.internId.size() >= 1 && data.internId.size() <= 40 &&
+      data.mustChangePassword is bool &&
+      data.status in ['active', 'inactive'] &&
+      data.startDate is string && data.startDate.size() <= 40 &&
+      data.feePaid is bool &&
+      data.completed is bool &&
+      optionalStringField(data, 'certificateId', 64) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLmsCounter(data) {
+      return data.keys().hasAll(['lastNumber', 'updatedAt']) &&
+             data.keys().hasOnly(['lastNumber', 'updatedAt']) &&
+             data.lastNumber is int && data.lastNumber >= 0 && data.lastNumber <= 1000000 &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidLmsTask(data) {
+      return data.keys().hasAll([
+        'title',
+        'description',
+        'track',
+        'order',
+        'deadline',
+        'required',
+        'resources',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'description',
+        'track',
+        'order',
+        'deadline',
+        'required',
+        'resources',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.description is string && data.description.size() <= 5000 &&
+      isValidInternshipTrack(data.track) &&
+      data.order is int && data.order >= 1 && data.order <= 500 &&
+      data.deadline is string && data.deadline.size() <= 40 &&
+      data.required is bool &&
+      data.resources is list && data.resources.size() <= 20 &&
+      (data.resources.size() == 0 || data.resources[0] is map) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLmsSubmission(data) {
+      return data.keys().hasAll([
+        'internUid',
+        'internName',
+        'track',
+        'taskId',
+        'taskTitle',
+        'links',
+        'note',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'internUid',
+        'internName',
+        'track',
+        'taskId',
+        'taskTitle',
+        'links',
+        'note',
+        'status',
+        'feedback',
+        'reviewedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.internUid is string && data.internUid.size() >= 1 && data.internUid.size() <= 128 &&
+      data.internName is string && data.internName.size() <= 120 &&
+      isValidInternshipTrack(data.track) &&
+      isValidId(data.taskId) &&
+      data.taskTitle is string && data.taskTitle.size() <= 200 &&
+      data.links is list && data.links.size() >= 1 && data.links.size() <= 10 &&
+      data.links[0] is string && data.links[0].size() >= 8 && data.links[0].size() <= 500 &&
+      data.note is string && data.note.size() <= 2000 &&
+      data.status in ['pending', 'needs_changes', 'approved'] &&
+      optionalStringField(data, 'feedback', 2000) &&
+      (!('reviewedAt' in data) || data.reviewedAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLmsCertificate(data) {
+      return data.keys().hasAll([
+        'certId',
+        'internName',
+        'internId',
+        'internUid',
+        'track',
+        'startDate',
+        'endDate',
+        'status',
+        'issuedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'certId',
+        'internName',
+        'internId',
+        'internUid',
+        'track',
+        'startDate',
+        'endDate',
+        'status',
+        'issuedAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.certId) &&
+      data.internName is string && data.internName.size() >= 1 && data.internName.size() <= 120 &&
+      data.internId is string && data.internId.size() <= 40 &&
+      data.internUid is string && data.internUid.size() >= 1 && data.internUid.size() <= 128 &&
+      isValidInternshipTrack(data.track) &&
+      data.startDate is string && data.startDate.size() <= 40 &&
+      data.endDate is string && data.endDate.size() <= 40 &&
+      data.status in ['valid', 'revoked'] &&
+      data.issuedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Main Website Collections
+    // ------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /internshipApplications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(applicationId) &&
+                       isValidInternshipApplication(incoming()) &&
+                       incoming().status == 'new' &&
+                       incoming().adminNotes == '' &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time &&
+                       (incoming().hasCvFile == false ||
+                        existsAfter(/databases/$(database)/documents/internshipApplications/$(applicationId)/files/cv));
+
+      allow update: if isAdmin() &&
+                       isValidId(applicationId) &&
+                       isValidInternshipApplication(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(applicationId);
+
+      match /files/{fileId} {
+        allow get: if isAdmin() && isValidId(applicationId) && isValidId(fileId);
+        allow list: if isAdmin() && isValidId(applicationId);
+
+        allow create: if isValidId(applicationId) &&
+                         fileId == 'cv' &&
+                         isValidInternshipCvFile(incoming()) &&
+                         incoming().createdAt == request.time &&
+                         existsAfter(/databases/$(database)/documents/internshipApplications/$(applicationId));
+
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(applicationId) && isValidId(fileId);
+      }
+    }
+
+    match /serviceInquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(inquiryId) &&
+                       isValidServiceInquiry(incoming()) &&
+                       incoming().status == 'new' &&
+                       incoming().adminNotes == '' &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(inquiryId) &&
+                       isValidServiceInquiry(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // ------------------------------------------------------------------
+    // LMS Collections (Spark-plan RBAC enforced via users/{uid})
+    // ------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isValidId(uid) &&
+                    (isAdmin() || (isActiveIntern() && request.auth.uid == uid));
+      allow list: if isAdmin();
+
+      allow create: if isValidId(uid) &&
+                       isValidLmsUser(incoming()) &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time &&
+                       (isAdmin() ||
+                        (isBootstrappedAdmin() &&
+                         request.auth.uid == uid &&
+                         incoming().role == 'admin' &&
+                         incoming().status == 'active'));
+
+      allow update: if isValidId(uid) &&
+                       isValidLmsUser(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time &&
+                       (isAdmin() ||
+                        (isActiveIntern() &&
+                         request.auth.uid == uid &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['mustChangePassword', 'updatedAt']) &&
+                         existing().mustChangePassword == true &&
+                         incoming().mustChangePassword == false));
+
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /counters/{counterId} {
+      allow get: if isAdmin() && isValidId(counterId);
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               isValidId(counterId) &&
+                               isValidLmsCounter(incoming()) &&
+                               incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId) &&
+                    (isAdmin() || (isActiveIntern() && existing().track == internTrack()));
+      allow list: if isAdmin() || (isActiveIntern() && resource.data.track == internTrack());
+
+      allow create: if isAdmin() &&
+                       isValidId(taskId) &&
+                       isValidLmsTask(incoming()) &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(taskId) &&
+                       isValidLmsTask(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(taskId);
+    }
+
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) &&
+                    (isAdmin() || (isActiveIntern() && existing().internUid == request.auth.uid));
+      allow list: if isAdmin() || (isActiveIntern() && resource.data.internUid == request.auth.uid);
+
+      allow create: if isActiveIntern() &&
+                       isValidId(submissionId) &&
+                       isValidLmsSubmission(incoming()) &&
+                       incoming().internUid == request.auth.uid &&
+                       incoming().track == internTrack() &&
+                       incoming().status == 'pending' &&
+                       !('feedback' in incoming()) &&
+                       !('reviewedAt' in incoming()) &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isValidId(submissionId) &&
+                       isValidLmsSubmission(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().internUid == existing().internUid &&
+                       incoming().taskId == existing().taskId &&
+                       incoming().updatedAt == request.time &&
+                       ((isAdmin() &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'feedback', 'reviewedAt', 'updatedAt'])) ||
+                        (isActiveIntern() &&
+                         existing().internUid == request.auth.uid &&
+                         existing().status == 'needs_changes' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['links', 'note', 'updatedAt'])));
+
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+
+    match /certificates/{certId} {
+      // Public single-ID lookup for QR verification; listing strictly admin-only
+      allow get: if isValidId(certId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(certId) &&
+                       isValidLmsCertificate(incoming()) &&
+                       incoming().certId == certId &&
+                       incoming().issuedAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(certId) &&
+                       isValidLmsCertificate(incoming()) &&
+                       incoming().certId == existing().certId &&
+                       incoming().issuedAt == existing().issuedAt &&
+                       incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+  }
+}

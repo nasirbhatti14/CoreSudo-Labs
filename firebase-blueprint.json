@@ -223,6 +223,107 @@
         }
       },
       "required": ["email", "createdAt"]
+    },
+    "LmsUser": {
+      "title": "LmsUser",
+      "description": "CoreSudo Labs LMS user profile with role and internship tracking fields.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "university": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "intern"] },
+        "track": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "internId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "mustChangePassword": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "feePaid": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "certificateId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "role",
+        "track",
+        "internId",
+        "mustChangePassword",
+        "status",
+        "startDate",
+        "feePaid",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LmsCounter": {
+      "title": "LmsCounter",
+      "description": "Atomic sequential counter for assigning intern IDs.",
+      "type": "object",
+      "properties": {
+        "lastNumber": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastNumber", "updatedAt"]
+    },
+    "LmsTask": {
+      "title": "LmsTask",
+      "description": "Track-specific internship assignment task.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "track": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "order": { "type": "integer" },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "required": { "type": "boolean" },
+        "resources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "track", "order", "deadline", "required", "resources", "createdAt", "updatedAt"]
+    },
+    "LmsSubmission": {
+      "title": "LmsSubmission",
+      "description": "Link-only internship task submission with mentor feedback.",
+      "type": "object",
+      "properties": {
+        "internUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "internName": { "type": "string", "maxLength": 120 },
+        "track": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskTitle": { "type": "string", "maxLength": 200 },
+        "links": { "type": "array" },
+        "note": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "needs_changes", "approved"] },
+        "feedback": { "type": "string", "maxLength": 2000 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["internUid", "internName", "track", "taskId", "taskTitle", "links", "note", "status", "createdAt", "updatedAt"]
+    },
+    "LmsCertificate": {
+      "title": "LmsCertificate",
+      "description": "Issued internship completion certificate verifiable by single ID lookup.",
+      "type": "object",
+      "properties": {
+        "certId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "internName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "internId": { "type": "string", "maxLength": 40 },
+        "internUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "track": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["valid", "revoked"] },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certId", "internName", "internId", "internUid", "track", "startDate", "endDate", "status", "issuedAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -241,6 +342,26 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Admin access roster keyed by Auth UID; client writes forbidden."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/LmsUser" },
+      "description": "LMS user profiles and RBAC roles keyed by Firebase Auth UID."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/LmsCounter" },
+      "description": "Admin-only atomic counters for sequential intern IDs."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/LmsTask" },
+      "description": "Track-specific LMS tasks readable by admins and matching-track active interns."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/LmsSubmission" },
+      "description": "Intern link-only task submissions; interns can create and resubmit only when needs_changes."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/LmsCertificate" },
+      "description": "Issued completion certificates; public single-ID get for verification, admin-only list/write."
     }
   }
 }
